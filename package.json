@@ -1,0 +1,33 @@
+{
+  "name": "computer-lab",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "python tests.py",
+    "dev": "vite",
+    "build": "vite build --base=./"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/playa2021git/computer-lab.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/playa2021git/computer-lab/issues"
+  },
+  "homepage": "https://github.com/playa2021git/computer-lab#readme",
+  "dependencies": {
+    "@fontsource/orbitron": "^5.3.1",
+    "lucide-react": "^1.92.0",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^7.3.8"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
