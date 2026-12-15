@@ -1,3 +1,4 @@
+import { Classroom, SourcePicker } from "./Classroom";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -20,7 +21,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { slides, chapters, pad } from "./data";
+import { slides, chapters, pad, teaching } from "./data";
 import Lab from "./Lab";
 import Chip from "./Chip";
 import "@fontsource/orbitron/900.css";
@@ -30,13 +31,27 @@ const route = () =>
     0,
     slides.findIndex((x) => x.path === location.hash.split("?")[0]),
   );
-const student = () => location.hash.endsWith("?mode=student");
+const student = () =>
+  new URLSearchParams(location.hash.split("?")[1]).get("mode") === "student";
 const full = () =>
   (document.fullscreenElement
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen()
   ).catch(() => alert("全画面を利用できません"));
 function App() {
+  const [originals, replace] = useState({});
+  useEffect(
+    () => () =>
+      Object.values(originals).forEach((url) => URL.revokeObjectURL(url)),
+    [originals],
+  );
+  const [schoolPhoto, setSchoolPhoto] = useState("");
+  useEffect(
+    () => () => {
+      if (schoolPhoto) URL.revokeObjectURL(schoolPhoto);
+    },
+    [schoolPhoto],
+  );
   const [i, I] = useState(route),
     [kid, K] = useState(student),
     [menu, M] = useState(""),
@@ -82,6 +97,7 @@ function App() {
       }
       if (
         menu ||
+        e.defaultPrevented ||
         e.altKey ||
         e.ctrlKey ||
         e.metaKey ||
@@ -95,10 +111,7 @@ function App() {
         if (!i) go(1);
         else if (id === 303 || id === 903)
           document.querySelector("section button[data-step]")?.click();
-        else if ([504, 602].includes(id)) {
-          const t = [...document.querySelectorAll("section button")].at(-1);
-          t?.click();
-        } else N(n + 1);
+        else N(n + 1);
       }
       if (e.key === "ArrowLeft") go(i - 1);
       if (e.key === "ArrowRight") go(i + 1);
@@ -174,38 +187,41 @@ function App() {
         {btn(Settings, "設定", () => M("設定"))}
         {btn(Maximize, "全画面", full)}
       </header>
-      <main key={i + "-" + key}>
-        {!i ? (
-          <Cover
-            {...{
-              pause,
-              play: intro && !reduce,
-              skip: () => J(false),
-              start: () => go(1),
-            }}
-          />
-        ) : (
-          <section data-id={id} data-motion={slide.motion.join(" ")}>
-            <small>
-              CHAPTER {pad(c + 1)}　 /　{ch[0]}　 ·　{slide.type}
-            </small>
-            <h1>{title}</h1>
-            <Lab
+      <Classroom.Provider value={kid ? {} : originals}>
+        <main key={i + "-" + key}>
+          {!i ? (
+            <Cover
               {...{
-                id,
-                n,
-                N,
                 pause,
-                kid,
-                sound,
-                S,
-                reduce,
-                next: () => go(i + 1),
+                play: intro && !reduce,
+                skip: () => J(false),
+                start: () => go(1),
               }}
             />
-          </section>
-        )}
-      </main>
+          ) : (
+            <section data-id={id} data-motion={slide.motion.join(" ")}>
+              <small>
+                CHAPTER {pad(c + 1)}　 /　{ch[0]}　 ·　{slide.type}
+              </small>
+              <h1>{id === 107 && n >= 3 ? "言葉の足し算の答え" : title}</h1>
+              <Lab
+                {...{
+                  id,
+                  n,
+                  N,
+                  pause,
+                  kid,
+                  sound,
+                  S,
+                  reduce,
+                  schoolPhoto,
+                  next: () => go(i + 1),
+                }}
+              />
+            </section>
+          )}
+        </main>
+      </Classroom.Provider>
       <footer>
         <div className="row">
           {btn(pause ? Play : Pause, pause ? "再生" : "一時停止", () =>
@@ -301,12 +317,55 @@ function App() {
                 <button onClick={() => D(!reduce)}>
                   演出軽減　{reduce ? "ON" : "OFF"}
                 </button>
+                {!kid && (
+                  <SourcePicker loaded={!!originals.ram} replace={replace} />
+                )}
                 <p>← → 移動　Space 段階表示　F 全画面　R リセット</p>
               </>
             ) : (
               <>
-                <b>{ch[2]}</b>
-                <p>{ch[3]}</p>原資料 p.{ch[1]}
+                <b>
+                  {id === 107
+                    ? "Smart を日本語にすると？"
+                    : id === 201
+                      ? "アプリを更新したら、レンズの数も増えるかな？"
+                      : (teaching[id]?.[0] ?? ch[2])}
+                </b>
+                <p>
+                  {id === 107
+                    ? "この文脈での意味は「賢い」です。計算・判断は機器の働きの例です。Phone は「電話」。二つの意味を確認してから名前を予想させましょう。"
+                    : id === 201
+                      ? "硬い・柔らかいは変えやすさのたとえです。ハードウェアも交換・増設できる場合があります。パッチは不具合などを修正するための更新です。"
+                      : (teaching[id]?.[1] ?? ch[3])}
+                </p>
+                {id === 105 && (
+                  <>
+                    <p>
+                      HP Fortis Flip G1m Chromebook
+                      の写真を、このタブだけで表示できます。画像は送信されません。
+                    </p>
+                    <label className="referenceFile">
+                      学校の端末の写真を選ぶ
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            setSchoolPhoto(URL.createObjectURL(file));
+                            M("");
+                          }
+                        }}
+                      />
+                    </label>
+                    {schoolPhoto && (
+                      <button onClick={() => setSchoolPhoto("")}>
+                        参考写真に戻す
+                      </button>
+                    )}
+                  </>
+                )}
+                原資料 p.{ch[1]}
               </>
             )}
           </article>

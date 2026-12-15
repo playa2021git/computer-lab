@@ -1,0 +1,646 @@
+.partPhoto,
+.realRow img,
+.labPair img,
+.registerPhoto {
+  object-fit: contain;
+  max-width: 100%;
+  border-radius: 0.45em;
+  vertical-align: middle;
+}
+.partPhoto,
+.realRow img,
+.software img,
+.labPair > img,
+.registerPhoto {
+  background: white;
+}
+.registerPhoto {
+  height: 29vh;
+}
+.labPair,
+.software,
+.realRow,
+.winPC {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3vw;
+  align-items: center;
+  width: min(91vw, 55em);
+  font-size: 1.14em;
+}
+.labPair > * {
+  min-width: 0;
+}
+.labPair > img {
+  width: 100%;
+  height: 38vh;
+  padding: 0.25em;
+}
+.labPair > div:not(.hardware, .pixelFrame, .machine, .drawing) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75em;
+}
+.labPair h2,
+.software h2 {
+  font-size: 1.35em;
+}
+.labPair input {
+  max-width: 20vw;
+}
+.realRow {
+  display: flex;
+  align-items: start;
+  gap: 1.3vw;
+  justify-content: center;
+  font-size: 1.08em;
+}
+.realRow > div {
+  flex: 1;
+  min-width: 0;
+}
+.realRow b {
+  display: block;
+  font-size: 1.25em;
+  margin: 0.52em 0;
+}
+.realRow img {
+  height: 23vh !important;
+  width: 100% !important;
+  padding: 0.16em;
+}
+.software > div {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 1em;
+  padding: 1em;
+}
+.software img {
+  height: 16vh;
+  width: 32%;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.software img:only-child {
+  width: 100%;
+  background: black;
+}
+.software > div > div {
+  display: flex;
+  justify-content: space-between;
+  margin: 1em 0;
+}
+.software p {
+  margin: 0.65em 0;
+}
+.deskPhoto {
+  width: min(86vh, 90vw);
+}
+.deskPhoto img {
+  width: 100%;
+  border-radius: 0.7em;
+  display: block;
+}
+.deskPhoto > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 0.35em;
+  font-size: 1.13em;
+}
+.bigLesson {
+  font-size: 1.35em;
+  font-weight: bold;
+}
+.sensorExample {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  transition: transform 0.3s;
+}
+.pixelFrame,
+.hardware {
+  position: relative;
+  margin: auto;
+  aspect-ratio: 4/3;
+  width: min(50vh, 100%);
+  overflow: hidden;
+  border-radius: 0.65em;
+}
+.pixelFrame canvas,
+.hardware img {
+  width: 100%;
+  height: 100%;
+}
+.pixelFrame span {
+  position: absolute;
+  bottom: 0.6em;
+  left: 0.6em;
+  background: #020919c9;
+  color: white;
+  padding: 0.18em 0.45em;
+  border-radius: 0.28em;
+}
+.hardware {
+  width: min(54vh, 100%);
+  background: white;
+}
+.monitorFace {
+  position: absolute;
+  inset: 13% 39% 34% 5%;
+  clip-path: polygon(1% 1%, 98% 4%, 98% 70%, 14% 99%);
+  background:
+    radial-gradient(ellipse at 80% 95%, #ff5190, transparent 62%),
+    linear-gradient(145deg, #00dbed, #4233db 48%, #040328);
+  color: white;
+  display: grid;
+  place-items: center;
+  padding: 0 6% 7%;
+  font-size: min(3vh, 1.6vw);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.monitorFace span {
+  transform: rotate(-5deg);
+}
+.caseZoom {
+  position: absolute;
+  right: 3%;
+  top: 12%;
+  width: 57%;
+  aspect-ratio: 1;
+  border-radius: 14%;
+  background: radial-gradient(#242936, #060912 70%);
+  box-shadow:
+    0 0 0 0.12em #798496,
+    0 0.25em 1em #020413;
+}
+.rgbRing,
+.rotor {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+}
+.rgbRing {
+  border: 0.38em solid var(--rgb);
+  box-shadow:
+    inset 0 0 1.1em 0.3em var(--rgb),
+    0 0 0.9em var(--rgb);
+}
+.rotor {
+  inset: 12%;
+}
+.rotor i {
+  position: absolute;
+  inset: 0 42% 50% 29%;
+  background: linear-gradient(110deg, #111a27, #8699af 48%, #25344a 83%);
+  border-radius: 85% 12% 90% 5%;
+  transform-origin: 72% 100%;
+  box-shadow: inset 1px 0 3px #b9dfff85;
+}
+.rotor:after {
+  content: "";
+  position: absolute;
+  inset: 34%;
+  border-radius: 100%;
+  background: conic-gradient(#64717e, #181e28, #8295a1, #161922, #64717e);
+  box-shadow: 0 0 4px black;
+}
+.controller label {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.controller > input,
+.controller input:not([type="range"]) {
+  padding: 0.3em;
+  border-radius: 0.3em;
+}
+.printSheet {
+  position: absolute;
+  bottom: 4%;
+  left: 20%;
+  width: 60%;
+  padding: 0.6em;
+  background: white;
+  color: #162238;
+  box-shadow: 0 0.2em 0.5em #0006;
+  animation: sheet 0.6s both;
+}
+@keyframes sheet {
+  from {
+    transform: translateY(-90%);
+    opacity: 0;
+  }
+}
+.machine {
+  background: linear-gradient(120deg, #eaf4ff, #fcfeff 38%, #afbece);
+  padding: 0.7em;
+  border-radius: 0.55em;
+  box-shadow: inset -0.3em -0.2em 0.1em #8394ad;
+  width: min(100%, 49vh);
+  margin: auto;
+}
+.shelf {
+  display: flex;
+  justify-content: space-around;
+  background: linear-gradient(165deg, #daedfc, white 55%, #b2cbdd);
+  padding: 0.5em 0;
+  border-radius: 0.4em;
+  box-shadow: inset 0 0.22em 0.55em #21456870;
+}
+.drink {
+  width: 2.75em;
+  height: 5em;
+  border-radius: 0.4em 0.4em 0.25em 0.25em;
+  border-block: 0.17em solid #93a8b6;
+  writing-mode: vertical-rl;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  color: white;
+  text-shadow: 1px 1px 2px #001632bd;
+  background:
+    linear-gradient(90deg, #001c428a, #fff5 26%, transparent 47%, #0005),
+    var(--can);
+  box-shadow: 0.16em 0.2em 0.25em #18273960;
+  margin: auto;
+}
+.can0 {
+  --can: #009bda;
+}
+.can1 {
+  --can: #329642;
+}
+.can2 {
+  --can: #de5140;
+}
+.shelf button {
+  padding: 0.22em 0.55em;
+  margin-top: 0.55em;
+  font-size: 0.93em;
+  min-height: 36px;
+  background: #202d43;
+  color: white;
+}
+.shelf .litPrice {
+  background: #0843a6;
+  border-color: #65faff;
+  box-shadow:
+    0 0 12px #008fff,
+    inset 0 0 0.4em #00eeff;
+}
+.balance,
+.tray {
+  background: #101924;
+  border: 3px solid #657385;
+  margin: 0.42em auto 0;
+  border-radius: 0.28em;
+  color: #a0ff79;
+  padding: 0.12em;
+  letter-spacing: 0.08em;
+  font-weight: bold;
+}
+.tray {
+  height: 2.4em;
+  overflow: hidden;
+  display: grid;
+  place-content: center;
+  box-shadow: inset 0 0.55em 0.4em #0009;
+}
+.tray .drink {
+  font-size: 0.7em;
+  transform: rotate(-90deg);
+  animation: dropDrink 0.45s both;
+}
+@keyframes dropDrink {
+  from {
+    transform: translateY(-90%) rotate(-60deg);
+  }
+}
+.winPC {
+  background: radial-gradient(
+    ellipse at 20% 95%,
+    #1a26b3 0 20%,
+    #1ab4ff 21%,
+    #2352e6 31%,
+    #10216d 48%,
+    #86cdff
+  );
+  padding: 0.65em;
+  border-radius: 0.6em;
+  gap: 0.8em;
+  grid-template-columns: 1.3fr 1fr;
+  font-size: 1em;
+}
+.workArea {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5em;
+  align-content: center;
+  min-width: 0;
+}
+.windowApp,
+.taskManager {
+  background: #f8fbff;
+  color: #152237;
+  border-radius: 0.42em;
+  box-shadow: 0 0.25em 0.6em #08162e55;
+  overflow: hidden;
+  text-align: left;
+}
+.windowApp {
+  position: relative;
+  height: 16vh;
+  min-width: 0;
+  animation: enter 0.22s;
+}
+.windowApp > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: bold;
+  background: #e1eafa;
+  height: 1.65em;
+  padding-left: 0.6em;
+}
+.windowApp button {
+  min-height: 0;
+  background: transparent;
+  border: none;
+  color: #1e2842;
+  padding: 0 0.5em;
+}
+.windowApp img {
+  width: 100%;
+  height: calc(100% - 1.65em);
+  object-fit: cover;
+}
+.windowApp span,
+.timeline {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  background: #06142ad9;
+  width: 100%;
+  font-size: 0.78em;
+  color: white;
+  text-align: center;
+}
+.reportPage {
+  padding: 0.3em 0.7em;
+  font-size: 0.77em;
+}
+.timeline {
+  height: 25%;
+  background: repeating-linear-gradient(
+    90deg,
+    #5278df 0 20%,
+    white 20% 21%,
+    #8350cb 21% 32%,
+    white 32% 33%
+  );
+  border-block: 0.27em solid #182441;
+}
+.taskManager {
+  padding: 0.6em 1em;
+  line-height: 1.44;
+}
+.taskManager strong {
+  display: block;
+  border-bottom: 1px solid #ced6e1;
+  margin-bottom: 0.2em;
+  font-size: 1.07em;
+}
+.taskManager svg,
+.ramMeter {
+  width: 100%;
+  background:
+    repeating-linear-gradient(90deg, #d9e5f2 0 1px, transparent 1px 10%),
+    repeating-linear-gradient(#d9e5f2 0 1px, #f5faff 1px 25%);
+  border: 1px solid #a0b9da;
+  height: 6vh;
+  display: block;
+  margin: 0.22em 0;
+}
+.ramMeter,
+.ramMeter div {
+  height: 0.7em;
+}
+.ramMeter {
+  overflow: hidden;
+}
+.taskManager span {
+  color: #bd2020;
+  font-weight: 800;
+}
+.taskManager p {
+  border-top: 1px solid #ced6e1;
+  margin-top: 0.2em;
+}
+.drawing {
+  position: relative;
+  border: 0.5em solid #243247;
+  box-shadow: 0 0 0 2px #afbdd1;
+  border-radius: 0.85em;
+  overflow: hidden;
+  background:
+    radial-gradient(#6886b355 1px, transparent 1px) 0 0/20px 20px,
+    #091b35;
+}
+.drawing canvas {
+  width: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+.drawing span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  pointer-events: none;
+}
+.climate .room {
+  gap: 0.3em !important;
+}
+.climate .room img {
+  height: 17vh;
+  background: white;
+}
+.climate .room svg {
+  height: 16vh;
+  width: 100%;
+}
+@media (max-width: 850px) {
+  .labPair,
+  .software,
+  .winPC {
+    grid-template-columns: 1fr;
+    font-size: 1em;
+  }
+  .labPair > img {
+    height: 25vh;
+  }
+  .labPair input {
+    max-width: 43vw;
+  }
+  .realRow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .realRow img {
+    height: 13vh !important;
+  }
+  .windowApp {
+    height: 12vh;
+  }
+  .hardware,
+  .pixelFrame,
+  .machine {
+    width: min(100%, 36vh);
+  }
+  .monitorFace {
+    font-size: 3vw;
+  }
+}
+.rotor i {
+  height: auto;
+  margin: 0;
+  border: 0;
+}
+section[data-id="608"] {
+  gap: 0.4em;
+}
+section[data-id="608"] button {
+  padding-block: 0.38em;
+}
+.taskManager {
+  line-height: 1.33;
+}
+.labPair > div p,
+.labPair > div h2 {
+  text-wrap: balance;
+  line-break: strict;
+}
+@media (min-width: 851px) {
+  section:is(
+      [data-id="601"],
+      [data-id="602"],
+      [data-id="603"],
+      [data-id="604"],
+      [data-id="605"]
+    )
+    .labPair {
+    font-size: 1.24em;
+  }
+  section:is(
+      [data-id="601"],
+      [data-id="602"],
+      [data-id="603"],
+      [data-id="604"],
+      [data-id="605"]
+    )
+    .labPair
+    > img {
+    height: 45vh;
+  }
+}
+section[data-id="1007"] .pad {
+  width: min(80vw, 60vh);
+  height: 35vh;
+  padding: 0;
+  background: white;
+}
+section[data-id="1007"] .shell {
+  background: white;
+}
+section[data-id="1007"] .pad img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+section[data-id^="10"]:has(.answer) > .partPhoto {
+  height: 17vh !important;
+}
+.generated {
+  display: inline-grid;
+  place-items: center;
+  container-type: size;
+  vertical-align: middle;
+  background: white;
+  overflow: hidden;
+  border-radius: 0.45em;
+  max-width: 100%;
+}
+.generated > span {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+section .generated > span > img {
+  position: absolute;
+  width: 300% !important;
+  height: 300% !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0;
+  border-radius: 0;
+  object-fit: fill;
+  background: none;
+}
+section:has(.generated) > small::after {
+  content: "　·　AI生成図";
+  color: var(--soft);
+}
+.labPair > .generated {
+  width: 100%;
+  height: 40vh;
+}
+.realRow .generated {
+  height: 23vh !important;
+  width: 100% !important;
+}
+.hardware > .generated,
+.pad > .generated,
+.shell > .generated {
+  width: 100%;
+  height: 100%;
+}
+.climate .room .generated {
+  height: 17vh;
+  aspect-ratio: 1;
+}
+.software .generated {
+  height: 16vh;
+  width: 100%;
+}
+.software img {
+  padding: 0.4em;
+  border-radius: 0.35em;
+}
+.generated.teardown {
+  width: 44vh;
+}
+@media (max-width: 850px) {
+  .labPair > .generated {
+    height: 25vh;
+  }
+  .realRow .generated {
+    height: 13vh !important;
+  }
+}
+section:has(.productPhoto):has(.credit) .productPhoto {
+  height: min(42vh, 35vw);
+}
+section:has(.localPhoto) > small::before {
+  content: "元PDF　";
+  color: var(--soft);
+}
+.pdfPicker {
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: 1px solid var(--line);
+}

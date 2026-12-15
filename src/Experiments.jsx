@@ -1,0 +1,304 @@
+import { Material } from "./Material";
+import React, { useState, useRef } from "react";
+import { Range, Tabs, useTick } from "./ui";
+const apps = [
+  ["ブラウザ", 2, 12, "../photos/super.jpg"],
+  ["文書作成", 1, 8],
+  ["ゲーム", 4, 51, "../photos/game.jpg"],
+  ["動画編集", 6, 57, "../photos/desktop.jpg"],
+];
+export function Computer({ pause }) {
+  const [opened, open] = useState([0]),
+    [ram, size] = useState(1),
+    [history, record] = useState([]);
+  const cap = [4, 8, 16, 32][ram],
+    need = opened.reduce((n, i) => n + apps[i][1], 2),
+    cpu = Math.min(
+      100,
+      opened.reduce((n, i) => n + apps[i][2], 5),
+    );
+  const full = need > cap,
+    busy = cpu === 100;
+  useTick(() => record((h) => [...h.slice(-29), cpu]), pause ? null : 400);
+  function toggle(i) {
+    open(opened.includes(i) ? opened.filter((a) => a !== i) : [...opened, i]);
+  }
+  return (
+    <>
+      <div className="winPC">
+        <div className="workArea">
+          {opened.map((i) => (
+            <div key={i} className="windowApp">
+              <div>
+                {apps[i][0]}
+                <button
+                  aria-label={apps[i][0] + "を閉じる"}
+                  onClick={() => toggle(i)}
+                >
+                  ×
+                </button>
+              </div>
+              {i === 1 ? (
+                <div className="reportPage">
+                  技術レポート
+                  <br />
+                  身近なコンピュータ
+                  <hr />
+                  <hr />
+                  <hr />
+                </div>
+              ) : (
+                <img src={"./lesson/" + apps[i][3]} alt="" />
+              )}
+              {i === 0 && <span>検索　スーパーコンピュータ</span>}
+              {i === 3 && <div className="timeline" />}
+            </div>
+          ))}
+        </div>
+        <div className="taskManager">
+          <strong>タスク マネージャー</strong>
+          <div>
+            CPU　{cpu}% {busy && <span>処理が限界！</span>}
+          </div>
+          <svg
+            viewBox="0 0 300 60"
+            preserveAspectRatio="none"
+            aria-label="CPU使用率の推移"
+          >
+            <polygon
+              points={
+                "0,60 " +
+                [...Array(30 - history.length).fill(0), ...history, cpu]
+                  .map((v, i) => i * 10 + "," + (59 - v * 0.58))
+                  .join(" ") +
+                " 300,60"
+              }
+              fill={busy ? "#fc696880" : "#47aef977"}
+              stroke={busy ? "#ca2920" : "#0070c6"}
+            />
+          </svg>
+          <div>
+            メモリ　{Math.min(need, cap)} / {cap} GB
+          </div>
+          <div className="ramMeter">
+            <div
+              style={{
+                width: Math.min(100, (need / cap) * 100) + "%",
+                background: full ? "#c32a29" : "#7654d8",
+              }}
+            />
+          </div>
+          {full ? (
+            <span>RAM不足　あと{need - cap} GB 必要</span>
+          ) : (
+            "空き " + (cap - need) + " GB"
+          )}
+          <p>SSD　保存済み 108 / 256 GB</p>
+        </div>
+      </div>
+      <div className="wrap">
+        {apps.map(([name], i) => (
+          <button
+            key={i}
+            className={opened.includes(i) ? "active" : ""}
+            onClick={() => toggle(i)}
+          >
+            {name}　{opened.includes(i) ? "終了" : "起動"}
+          </button>
+        ))}
+      </div>
+      <div className="wrap">
+        RAM
+        <Tabs labels={["4 GB", "8 GB", "16 GB", "32 GB"]} v={ram} set={size} />
+      </div>
+      <em>
+        学習用の仮想値（OSを含む）。
+        {full
+          ? "RAMを増やしてみよう。"
+          : busy
+            ? "CPUの負荷を下げるにはアプリを閉じよう。"
+            : "アプリの起動と終了で、何が変わる？"}
+      </em>
+    </>
+  );
+}
+
+export function Touch() {
+  const ref = useRef(),
+    [pt, move] = useState(null),
+    [color, set] = useState(0);
+  function draw(e, start) {
+    const canvas = ref.current,
+      rect = canvas.getBoundingClientRect(),
+      ctx = canvas.getContext("2d");
+    const x = Math.round(((e.clientX - rect.left) * 900) / rect.width),
+      y = Math.round(((e.clientY - rect.top) * 500) / rect.height);
+    if (start) {
+      canvas.setPointerCapture(e.pointerId);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    }
+    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    ctx.lineWidth = 14;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = ["#28eafa", "#ffbd50", "#ff6092"][color];
+    ctx.lineTo(x + 0.01, y);
+    ctx.stroke();
+    move([x, y]);
+  }
+  return (
+    <>
+      <div className="labPair">
+        <div className="drawing">
+          <canvas
+            ref={ref}
+            width="900"
+            height="500"
+            aria-label="指で線を描く画面"
+            onPointerDown={(e) => draw(e, true)}
+            onPointerMove={(e) => draw(e, false)}
+          />
+          {!pt && <span>ここに指やマウスで絵を描こう</span>}
+        </div>
+        <div>
+          {pt ? (
+            <>
+              <b>入力　触れた位置を読む</b>
+              <h2>
+                X {pt[0]}　Y {pt[1]}
+              </h2>
+              <b>出力　その位置に色を表示</b>
+              <p>１つの画面に２つの働き！</p>
+            </>
+          ) : (
+            <>
+              <PicPhone />
+              <p>
+                画面に線を引くとき、
+                <br />
+                何を受け取り、何を返す？
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="wrap">
+        <Tabs labels={["水色", "オレンジ", "ピンク"]} v={color} set={set} />
+        <button
+          onClick={() => {
+            ref.current.getContext("2d").clearRect(0, 0, 900, 500);
+            move(null);
+          }}
+        >
+          消す
+        </button>
+      </div>
+    </>
+  );
+}
+function PicPhone() {
+  return (
+    <img
+      style={{ height: "17vh" }}
+      src="./photos/iphone.jpg"
+      alt="スマートフォン"
+    />
+  );
+}
+
+export function Climate({ id, pause }) {
+  const auto = id === 805,
+    [winter, season] = useState(id === 804),
+    [temp, measure] = useState(winter ? 10 : 34),
+    [target, set] = useState(winter ? 20 : auto ? 24 : 26),
+    [run, power] = useState(false),
+    [points, log] = useState([temp]);
+  const delta = target - temp,
+    mode = auto ? "自動" : winter ? "暖房" : "冷房";
+  const action = !run
+    ? "停止"
+    : delta === 0
+      ? "設定温度を維持"
+      : delta > 0
+        ? auto || winter
+          ? "暖房"
+          : "冷房を休む"
+        : auto || !winter
+          ? "冷房"
+          : "暖房を休む";
+  const moving = action === "冷房" || action === "暖房";
+  useTick(
+    () => {
+      const next = temp + Math.sign(delta);
+      measure(next);
+      log((h) => [...h.slice(-29), next]);
+    },
+    moving && !pause ? 550 : null,
+  );
+  const y = (t) => 106 - (t - 8) * 3.5;
+  return (
+    <>
+      <div className="labPair climate">
+        <div className="room">
+          <Material src="climate" alt="エアコンとリモコン" />
+          <h2>
+            室温 {temp}℃　<b>{action}</b>
+          </h2>
+          <svg viewBox="0 0 320 115" aria-label="室温の変化">
+            <path
+              stroke="currentColor"
+              opacity=".4"
+              d="M4 4V110H315"
+              fill="none"
+            />
+            <path
+              stroke="currentColor"
+              strokeDasharray="5 4"
+              d={"M4 " + y(target) + "H315"}
+            />
+            <polyline
+              points={points
+                .map((t, i) => [i * 10 + 5, y(t)].join(","))
+                .join(" ")}
+              stroke={winter ? "#ff9040" : "#29b2ef"}
+              strokeWidth="4"
+              fill="none"
+            />
+          </svg>
+          破線は設定温度　横軸は時間
+        </div>
+        <div>
+          {auto && (
+            <Tabs
+              labels={["夏 34℃", "冬 10℃"]}
+              v={+winter}
+              set={(i) => {
+                season(!!i);
+                measure(i ? 10 : 34);
+                log([i ? 10 : 34]);
+              }}
+            />
+          )}
+          <h2>設定温度　{target}℃</h2>
+          <Range name="設定" min={16} max={30} v={target} set={set} unit="℃" />
+          <button className="primary" onClick={() => power(!run)}>
+            {run ? "停止" : mode + "ボタン"}
+          </button>
+          <p>
+            {auto
+              ? "夏と冬を切り替えてみよう。"
+              : winter
+                ? "室温が低いときに温める。"
+                : "室温が高いときに冷やす。"}
+          </p>
+        </div>
+      </div>
+      <em>
+        {auto
+          ? "室温と設定温度を比べて冷房・暖房を選ぶ例。機種によって動作は異なる。"
+          : "設定温度に近づく様子を早送りで見る学習用モデル。"}
+      </em>
+    </>
+  );
+}

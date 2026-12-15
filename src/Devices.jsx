@@ -1,197 +1,6 @@
+import { Inside, MouseLesson } from "./PhotoLessons";
 import React, { useState } from "react";
 import { Range, Tabs, Pic, useTick, tone } from "./ui";
-const parts = [
-  "ディスプレイ",
-  "タッチセンサ",
-  "カメラ",
-  "マイク",
-  "スピーカー",
-  "振動モーター",
-  "基板",
-  "SoC",
-  "RAM",
-  "フラッシュメモリ",
-  "バッテリー",
-];
-const roles = [
-  "画像を表示",
-  "指の位置を検出",
-  "光を画像に変換",
-  "音を取り込む",
-  "音を出す",
-  "振動で知らせる",
-  "部品を接続",
-  "CPUなどを集め、情報を処理",
-  "作業中のデータを保持",
-  "電源を切ってもデータを保持",
-  "電力を供給",
-];
-function Inside() {
-  const [v, V] = useState(80),
-    [d, D] = useState(0),
-    [k, K] = useState(7);
-  const spec = [
-    [0, 0, 140, 280, -308],
-    [0, 0, 140, 280, -155],
-    [9, 10, 48, 48, 167],
-    [12, 253, 20, 15, 150],
-    [42, 253, 80, 16, 180],
-    [12, 208, 32, 32, 150],
-    [6, 6, 128, 112, 0],
-    [68, 16, 54, 48, 166],
-    [68, 75, 54, 26, 170],
-    [12, 69, 45, 34, 148],
-    [48, 125, 80, 119, 170],
-  ];
-  return (
-    <div className="wrap">
-      <svg className="inside" viewBox="-322 -32 673 350">
-        <defs>
-          <linearGradient id="glass" x2="85%" y2="70%">
-            <stop stopColor="#0ff" />
-            <stop offset=".46" stopColor="#164fc1" />
-            <stop offset="1" stopColor="#9919cf" />
-          </linearGradient>
-          <pattern
-            id="pcb"
-            width="14"
-            height="14"
-            patternUnits="userSpaceOnUse"
-          >
-            <path stroke="#4acebd" fill="none" d="M0 0v5l7 7v2M4 0l10 10" />
-          </pattern>
-        </defs>
-        <rect
-          width="140"
-          height="280"
-          fill="#152135"
-          stroke="#a5cbea"
-          strokeWidth="4"
-          rx="18"
-        />
-        {[6, 10, 2, 3, 4, 5, 7, 8, 9, 1, 0].map((i) => {
-          const [x, y, w, h, z] = spec[i];
-          return (
-            <g
-              key={i}
-              className="part"
-              onClick={() => K(i)}
-              transform={
-                "translate(" +
-                (x + (z * d) / 100) +
-                " " +
-                (y +
-                  (i === 2 ? -1 : i === 6 || i === 10 ? 0 : i === 8 ? 1 : 0) *
-                    d *
-                    0.12) +
-                ")"
-              }
-              style={{
-                clipPath:
-                  i < 2
-                    ? "inset(0 " + v * (1 - d / 100) + "% 0 0) fill-box"
-                    : undefined,
-              }}
-            >
-              <rect
-                width={w}
-                height={h}
-                rx={i < 2 ? 16 : 5}
-                fill={
-                  [
-                    "url(#glass)",
-                    "#58edff77",
-                    "#080e18",
-                    "#50647b",
-                    "#111",
-                    "#687789",
-                    "#095045",
-                    "#243043",
-                    "#152033",
-                    "#11192a",
-                    "#38495c",
-                  ][i]
-                }
-                stroke={k === i ? "#ffcb42" : "#93cbee"}
-                strokeWidth={k === i ? 3 : 1}
-              />
-              {i === 6 && <rect width={w} height={h} fill="url(#pcb)" />}
-              {i === 2 &&
-                [14, 34].map((c) => (
-                  <circle
-                    key={c}
-                    cx={c}
-                    cy={c}
-                    r="10"
-                    fill="#233159"
-                    stroke="#6cbfff"
-                    strokeWidth="3"
-                  />
-                ))}
-              {i === 0 && (
-                <>
-                  <rect x="48" y="6" width="44" height="8" rx="5" />
-                  <text x="34" y="71" fill="white" fontSize="27">
-                    10:08
-                  </text>
-                </>
-              )}
-              {i === 5 && <circle cx="16" cy="16" r="12" stroke="white" />}
-              <text
-                x={w / 2}
-                y={h / 2 + 4}
-                textAnchor="middle"
-                fill="white"
-                fontSize="10"
-              >
-                {
-                  [
-                    "",
-                    "",
-                    "",
-                    "••",
-                    "••••••••••",
-                    "M",
-                    "",
-                    "SoC",
-                    "RAM",
-                    "Flash",
-                    "+  ▰  −",
-                  ][i]
-                }
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-      <div className="stack compact">
-        <b>学習用模式図</b>
-        <Range
-          name="外観 → 内部"
-          v={v}
-          set={(z) => {
-            V(z);
-            D(0);
-          }}
-          unit="%"
-        />
-        <Range name="分解" v={d} set={D} unit="%" />
-        <Tabs
-          labels={parts}
-          v={k}
-          set={(i) => {
-            K(i);
-            V(i < 2 ? 0 : 100);
-            D(i === 0 ? 0 : 100);
-          }}
-        />
-        <p>
-          {parts[k]}　{roles[k]}
-        </p>
-      </div>
-    </div>
-  );
-}
 const nodes = ["入力装置", "中央処理装置", "記憶装置", "出力装置"];
 export function Flow({ step = 4, focus = -1 }) {
   return (
@@ -329,114 +138,13 @@ function Phone({ pause, sound, S }) {
     </>
   );
 }
-const outputs = [
-  "ディスプレイ",
-  "スピーカー",
-  "LED",
-  "モーター",
-  "サーボモーター",
-  "振動モーター",
-  "プリンタ",
-  "3Dプリンタ",
-];
-function Output({ id, sound, S }) {
-  const [a, A] = useState(0),
-    [v, V] = useState(40),
-    [h, H] = useState(50),
-    [t, T] = useState("こんにちは"),
-    [n, N] = useState(0);
-  return (
-    <>
-      <Tabs
-        labels={outputs.slice(0, id === 503 ? 4 : 8)}
-        v={a}
-        set={(j) => {
-          A(j);
-          N(0);
-        }}
-      />
-      <div className="wrap">
-        {id === 503 && (
-          <>
-            <Pic i={8} />
-            <div className="wire" />
-          </>
-        )}
-        <div key={a + "-" + n} className="pad out appear">
-          <div
-            style={{
-              color: a === 2 ? "hsl(" + h * 3.6 + " 100% 60%)" : undefined,
-              opacity: a === 2 ? v / 100 : 1,
-              transform: a === 4 ? "rotate(" + v * 1.8 + "deg)" : undefined,
-              animation:
-                a === 3 && v
-                  ? "spin " + 30 / v + "s infinite linear"
-                  : a === 5
-                    ? "shake .11s infinite alternate"
-                    : undefined,
-              "--dist": v * 0.1 + "px",
-            }}
-          >
-            <Pic i={[1, 19, 26, 25, 27, 28, 20, 29][a]} />
-          </div>
-          {a === 0 && <b>{t}</b>}
-          {a === 6 && n > 0 && <div className="print">{t}</div>}
-          {a === 7 && n > 0 && <div className="print layers" />}
-        </div>
-      </div>
-      {a === 0 || a === 6 ? (
-        <input
-          aria-label="表示する文字"
-          value={t}
-          maxLength={12}
-          onChange={(e) => {
-            T(e.target.value);
-            N(0);
-          }}
-        />
-      ) : (
-        a < 6 && (
-          <Range
-            name={["", "音量", "明るさ", "速さ", "角度", "強さ"][a]}
-            v={a === 4 ? Math.round(v * 1.8) : v}
-            set={(z) => V(a === 4 ? z / 1.8 : z)}
-            max={a === 4 ? 180 : 100}
-            unit={a === 4 ? "°" : "%"}
-          />
-        )
-      )}
-      {(a === 1 || a === 2) && (
-        <Range name={a === 1 ? "音の高さ" : "色相"} v={h} set={H} />
-      )}
-      <button
-        onClick={() => {
-          N(n + 1);
-          if (a === 1) {
-            S(true);
-            tone(150 + h * 8, v);
-          }
-        }}
-      >
-        {a === 1 && !sound
-          ? "音声ONで鳴らす"
-          : a === 6
-            ? "印刷"
-            : a === 7
-              ? "造形"
-              : "指令を送る"}
-      </button>
-    </>
-  );
-}
 export default function Devices(p) {
   const { id, n, N, pause } = p,
-    [speed, V] = useState(id === 504 ? 10 : 2),
+    [speed, V] = useState(2),
     [r, R] = useState(null),
-    [auto, A] = useState(false),
-    [mode, M] = useState(0);
+    [auto, A] = useState(false);
   const cam = id === 903,
-    calc = id === 303,
-    slow = id === 504;
+    calc = id === 303;
   useTick(
     () => {
       if (n >= 5) A(false);
@@ -444,14 +152,14 @@ export default function Devices(p) {
     },
     auto && !pause ? 2000 / speed : null,
   );
-  if (id === 203) return <Inside />;
+  if (id === 302) return <MouseLesson {...p} />;
+  if (id === 203) return <Inside {...p} />;
   if (id === 202) return <Phone {...p} />;
-  if (id === 503 || id === 702) return <Output {...p} />;
   if (cam)
     return (
       <>
         <div className="wrap">
-          {[11, 47, 3].map((i, j) => (
+          {[47, 51, 11].map((i, j) => (
             <React.Fragment key={i}>
               {j > 0 && <div className={"wire " + (n >= 3 ? "rev" : "")} />}
               <button
@@ -504,29 +212,17 @@ export default function Devices(p) {
       )}
       <Flow
         step={id === 301 ? n : 4}
-        focus={id === 302 ? mode : [-1, 0, 2, 1, 1, 3][n]}
+        focus={id === 301 ? -1 : [-1, 0, 2, 1, 1, 3][n]}
       />
       {id === 301 ? (
         n < 4 ? (
           <button onClick={() => N(n + 1)}>装置を追加</button>
         ) : (
-          <p>CPUの演算と制御を分けると、全部で5つの機能。</p>
-        )
-      ) : id === 302 ? (
-        <>
-          <Tabs labels={nodes} v={mode} set={M} />
           <p>
-            {
-              [
-                "データを送る",
-                "計算し、指令を出す",
-                "データを読み書きする ↔",
-                "結果を伝える",
-              ][mode]
-            }
-            　｜　実線はデータ、破線は指令
+            CPUの働きを <b>演算</b> と <b>制御</b> に分けると、全部で{" "}
+            <b>5つの機能</b>。
           </p>
-        </>
+        )
       ) : (
         <>
           <h2>
@@ -537,7 +233,7 @@ export default function Devices(p) {
                 "② 記憶装置に置く",
                 "③ CPUで演算",
                 "④ 出力を指示",
-                "⑤ 結果を表示　" + (slow ? "完了" : (r ?? "")),
+                "⑤ 結果を表示　" + (r ?? ""),
               ][Math.min(5, n)]
             }
           </h2>

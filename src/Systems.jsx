@@ -1,19 +1,27 @@
-import { Register } from "./Art";
+import { Material } from "./Material";
 import React, { useState } from "react";
 import { Range, Tabs, Pic, Reveal, useTick } from "./ui";
 import { Flow } from "./Devices";
 import { quiz } from "./data";
-const goods = [
-  "冷蔵庫",
-  "洗濯機",
-  "炊飯器",
-  "エレベーター",
-  "ゲーム機",
-  "体重計",
-  "ハンディファン",
-  "ロボット掃除機",
-  "3Dプリンタ",
-  "エアコン",
+const examples = [
+  [
+    "エアコン",
+    "climate",
+    "blower",
+    "本体の中には、ファンや制御用の基板がある。",
+  ],
+  [
+    "POSレジ",
+    "register",
+    "registerBoard",
+    "本体の中の基板には、計算を担当するチップがある。",
+  ],
+  [
+    "スマートフォン",
+    "./photos/iphone.jpg",
+    "inside",
+    "小さな本体にカメラや基板が収まる。外観と内部は別機種。",
+  ],
 ];
 function Scratch() {
   const [v, V] = useState(0),
@@ -22,7 +30,7 @@ function Scratch() {
   return (
     <>
       <Tabs
-        labels={goods}
+        labels={examples.map((row) => row[0])}
         v={k}
         set={(i) => {
           K(i);
@@ -45,9 +53,7 @@ function Scratch() {
           ]);
         }}
       >
-        <Pic i={[13, 15, 13, 15, 16, 37, 13, 15, 13, 13][k]} size={4} /> →{" "}
-        <Pic i={9} size={4} /> →{" "}
-        <Pic i={[25, 25, 42, 27, 28, 1, 25, 27, 27, 25][k]} size={4} />
+        <Material src={examples[k][2]} alt="機器の内部" />
         <div
           className="shell"
           style={{
@@ -60,7 +66,7 @@ function Scratch() {
               .join(","),
           }}
         >
-          <Pic i={[33, 34, 35, 36, 5, 37, 25, 38, 29, 39][k]} size={7} />
+          <Material src={examples[k][1]} alt={examples[k][0]} />
         </div>
       </div>
       <div className="wrap">
@@ -74,102 +80,9 @@ function Scratch() {
           {v === 100 ? "外装に戻す" : "内部を見る"}
         </button>
       </div>
-      センサ → 基板 → 出力部（マイコン搭載例の学習用模式図）
-    </>
-  );
-}
-function PC() {
-  const [r, R] = useState(0),
-    [d, D] = useState(0),
-    [apps, A] = useState([]);
-  const ram = 4 * 2 ** r,
-    disk = [128, 256, 512, 1000][d],
-    total = apps.reduce((a, i) => a + [2, 6, 1, 10][i], 0);
-  return (
-    <>
-      <div className="wrap">
-        <div className="panel stack">
-          <Pic i={22} size={4} />
-          SSD　保存済みアプリ {108} GB
-          <Tabs labels={["128GB", "256GB", "512GB", "1TB"]} v={d} set={D} />
-          <meter value={108} max={disk} />
-        </div>
-        <div key={apps.length} className="wire" />
-        <div className="panel stack">
-          <Pic i={21} size={4} />
-          RAM　必要量 {total} GB
-          <Tabs labels={["4GB", "8GB", "16GB", "32GB"]} v={r} set={R} />
-          <meter value={Math.min(total, ram)} max={ram} />
-        </div>
-      </div>
-      <div className="wrap">
-        {["ブラウザ", "ゲーム", "文書作成", "動画編集"].map((t, i) => (
-          <button
-            className={apps.includes(i) ? "active" : ""}
-            key={i}
-            onClick={() =>
-              A(apps.includes(i) ? apps.filter((j) => i !== j) : [...apps, i])
-            }
-          >
-            {t}　{apps.includes(i) ? "終了" : "起動"}
-          </button>
-        ))}
-      </div>
-      <b>
-        {total > ram
-          ? "RAM不足！ 入れ替えで待ち時間が増える"
-          : "RAMに空き " + (ram - total) + " GB"}
-        　/　SSD 空き {disk - 108} GB
-      </b>
-      <em>仮想容量の簡易モデル。実際のOSでは仮想メモリなども利用します。</em>
-    </>
-  );
-}
-function Editor() {
-  const [doc, T] = useState("実験ノート"),
-    [saved, S] = useState(""),
-    [off, P] = useState(false),
-    [msg, M] = useState("");
-  function power() {
-    T(off ? saved : "");
-    P(!off);
-    M(off ? "保存した内容を開きました" : "RAMの内容が消えました");
-  }
-  return (
-    <>
-      <div className="wrap">
-        <label>
-          RAM
-          <textarea
-            disabled={off}
-            value={doc}
-            maxLength={80}
-            onChange={(e) => {
-              T(e.target.value);
-              M("");
-            }}
-          />
-        </label>
-        <div className="wire" />
-        <div className="panel">SSD　{saved || "空"}</div>
-      </div>
-      <div className="wrap">
-        <button
-          disabled={off}
-          onClick={() => {
-            S(doc);
-            M("SSDに保存しました");
-          }}
-        >
-          保存
-        </button>
-        <button role="switch" aria-checked={!off} onClick={power}>
-          {off ? "再起動" : "電源を切る"}
-        </button>
-      </div>
-      <b key={msg} className="appear">
-        {msg}
-      </b>
+      {v || holes.length
+        ? examples[k][3]
+        : "機器の上を指でなぞって、中をのぞこう。"}
     </>
   );
 }
@@ -252,73 +165,62 @@ const answers = [
 export default function Systems(p) {
   const { id, n, N, kid } = p,
     [a, A] = useState(-1);
+  if (id >= 1001 && id <= 1005) {
+    const [file, question, answer] = [
+      [
+        "register",
+        "牛乳を買うとき、レジは何をしている？",
+        "商品を読み取り、合計を計算して、売れた商品を記録する。",
+      ],
+      [
+        "scanner",
+        "ピッと鳴ったとき、何を読み取った？",
+        "バーコードから商品を識別する番号を読み取る。",
+      ],
+      [
+        "registerBoard",
+        "牛乳200円とパン180円。合計は？",
+        "CPUが200＋180を計算し、380円の表示を指示する。",
+      ],
+      [
+        "registerMemory",
+        "パンを追加しても、牛乳の値段を覚えているのは？",
+        "会計中はメモリに商品と金額を置く。会計後は販売記録を保存する。",
+      ],
+      [
+        "receipt",
+        "お客さんに金額をどう伝える？",
+        "画面に表示する。プリンターでレシートに印刷する。",
+      ],
+    ][id - 1001];
+    return (
+      <div className="labPair">
+        <Material src={file} alt="POSレジの例" />
+        <div>
+          <h2>{question}</h2>
+          {n ? (
+            <p>{answer}</p>
+          ) : (
+            <button className="primary" onClick={() => N(1)}>
+              答えを見る
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
   switch (id) {
-    case 602:
-      return (
-        <>
-          <Tabs labels={["例え", "実際の機器"]} v={a === 1 ? 1 : 0} set={A} />
-          <div className="wrap">
-            {["本棚　SSD", "作業机　RAM", "作業する人　CPU"].map((t, i) => (
-              <div className="panel" key={i}>
-                <Pic i={(a === 1 ? [22, 21, 8] : [48, 50, 49])[i]} />
-                <p>{t}</p>
-              </div>
-            ))}
-          </div>
-          <div
-            style={{
-              transition: "transform .7s",
-              transform: "translateX(" + [-9, 0, 0, -9][n % 4] + "em)",
-            }}
-          >
-            <Pic i={44} size={2} />
-          </div>
-          {
-            [
-              "本棚に書類がある",
-              "机に取り出す",
-              "机で書き直す",
-              "本棚に保存する",
-            ][n % 4]
-          }
-          <button onClick={() => N(n + 1)}>次のステップ</button>
-        </>
-      );
-    case 603:
-      return <PC />;
-    case 604:
-      return <Editor />;
-    case 1001:
-      return (
-        <>
-          <Register n={n} />
-          <b>{["", "入力装置", "中央処理装置", "記憶装置", "出力装置"][n]}</b>
-          <h2>
-            {
-              [
-                "レジにある4装置を探そう",
-                "バーコードリーダーやキーから入力",
-                "専用CPUが合計を計算",
-                "メモリに商品情報を記憶",
-                "画面・プリンタ・スピーカーで出力",
-              ][Math.min(n, 4)]
-            }
-          </h2>
-          {n < 4 && <button onClick={() => N(n + 1)}>次の装置</button>}
-        </>
-      );
-    case 1002:
+    case 1006:
       return <POS {...p} />;
-    case 1003:
+    case 1007:
       return <Scratch />;
-    case 1014:
+    case 1018:
       return (
         <>
           <div className="wrap">
-            {[33, 34, 5, 39].map((i) => (
+            {[33, 38, 5, 39].map((i) => (
               <div key={i}>
                 <Pic i={i} size={4} />
-                {n >= 3 && <Pic i={8} size={2} />}
               </div>
             ))}
           </div>
@@ -336,15 +238,16 @@ export default function Systems(p) {
         </>
       );
     default: {
-      const [, desc, right, why] = quiz[id - 1004],
+      const [, desc, right, why] = quiz[id - 1008],
         show = n > 0 || (kid && a >= 0);
       return (
         <>
           <Pic
-            i={[40, 41, 37, 37, 25, 5, 36, 42, 33, 38][id - 1004]}
-            size={5}
+            i={[40, 41, 37, 37, 25, 5, 36, 42, 33, 38][id - 1008]}
+            size={8}
           />
           <h2>{desc}</h2>
+          <em>外観は一例。問題文の条件で考えよう。</em>
           <Tabs
             labels={answers}
             v={a}

@@ -1,113 +1,47 @@
-import Art from "./Art";
-import React, { useEffect, useRef, useState } from "react";
-import {
-  Laptop,
-  Monitor,
-  Tablet,
-  Smartphone,
-  Watch,
-  Gamepad2,
-  Glasses,
-  Server,
-  Cpu,
-  CircuitBoard,
-  ServerCog,
-  Camera,
-  Mic,
-  Thermometer,
-  Sun,
-  MoveHorizontal,
-  Axis3D,
-  Keyboard,
-  Mouse,
-  Speaker,
-  Printer,
-  MemoryStick,
-  HardDrive,
-  Usb,
-  CardSim,
-  Fan,
-  Lightbulb,
-  RotateCw,
-  Vibrate,
-  Box,
-  Calculator,
-  Clock,
-  Music,
-  Refrigerator,
-  WashingMachine,
-  CookingPot,
-  ArrowUpDown,
-  Scale,
-  Bot,
-  AirVent,
-  Tv,
-  Pencil,
-  Flame,
-  ScanBarcode,
-  File,
-  Database,
-  AppWindow,
-  Layers,
-  BookOpen,
-  User,
-  ClipboardPen,
-} from "lucide-react";
-const icons = [
-  Laptop,
-  Monitor,
-  Tablet,
-  Smartphone,
-  Watch,
-  Gamepad2,
-  Glasses,
-  Server,
-  Cpu,
-  CircuitBoard,
-  ServerCog,
-  Camera,
-  Mic,
-  Thermometer,
-  Sun,
-  MoveHorizontal,
-  Axis3D,
-  Keyboard,
-  Mouse,
-  Speaker,
-  Printer,
-  MemoryStick,
-  HardDrive,
-  Usb,
-  CardSim,
-  Fan,
-  Lightbulb,
-  RotateCw,
-  Vibrate,
-  Box,
-  Calculator,
-  Clock,
-  Music,
-  Refrigerator,
-  WashingMachine,
-  CookingPot,
-  ArrowUpDown,
-  Scale,
-  Bot,
-  AirVent,
-  Tv,
-  Pencil,
-  Flame,
-  ScanBarcode,
-  File,
-  Database,
-  AppWindow,
-  Layers,
-  BookOpen,
-  User,
-  ClipboardPen,
-];
+import { Material } from "./Material";
+import React, { useEffect, useRef } from "react";
+import { Calculator, Clock, Music } from "lucide-react";
+const icons = { 30: Calculator, 31: Clock, 32: Music };
+const photos = {
+  0: "../photos/laptop.jpg",
+  1: "display",
+  3: "../photos/iphone.jpg",
+  4: "../photos/watch.jpg",
+  5: "../photos/game.jpg",
+  7: "../photos/super.jpg",
+  8: "intel",
+  9: "board",
+  11: "webcam",
+  12: "mic",
+  13: "mcp9808.jpg",
+  17: "keyboard.jpg",
+  18: "../photos/mouse.jpg",
+  19: "speakers",
+  20: "printer",
+  21: "ram",
+  25: "fan",
+  33: "fridge",
+  36: "lift",
+  37: "scale",
+  38: "vacuum",
+  39: "climate",
+  40: "tv",
+  41: "pencils",
+  42: "grill",
+  43: "barcode",
+  47: "apps",
+  51: "android.svg",
+};
 export function Pic({ i, size = 6 }) {
-  if (i < 8 || i === 10) return <Art i={i} size={size} />;
+  const file = photos[i];
+  if (file)
+    return (
+      <Material
+        className="partPhoto"
+        style={{ width: size * 1.32 + "em", height: size + "em" }}
+        src={file.includes(".") ? "./lesson/" + file : file}
+      />
+    );
   let Icon = icons[i];
   return (
     <Icon
@@ -177,30 +111,6 @@ export function Reveal({ steps, n, N, label = "次のステップ" }) {
           {label}
         </button>
       )}
-    </>
-  );
-}
-export function Gallery({ items }) {
-  const [k, K] = useState(-1);
-  return (
-    <>
-      <div className="wrap gallery">
-        {items.map(([i, x], j) => (
-          <button
-            className={j === k ? "active" : ""}
-            style={{ animationDelay: j * 0.09 + "s" }}
-            key={x}
-            onClick={() => K(j)}
-          >
-            <Pic i={i} size={items.length < 4 ? 7 : 4} />
-            {x}
-          </button>
-        ))}
-      </div>
-      <h2 key={k} className="appear">
-        {items[k]?.[2] || "機器を選んで働きを調べよう"}
-      </h2>
-      <button onClick={() => K((k + 1) % items.length)}>次の機器 →</button>
     </>
   );
 }
