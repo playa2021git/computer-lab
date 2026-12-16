@@ -57,6 +57,7 @@ export function Tabs({ labels, v, set }) {
       {labels.map((x, i) => (
         <button
           key={i}
+          aria-pressed={v === i}
           className={v === i ? "active" : ""}
           onClick={() => set(i)}
         >

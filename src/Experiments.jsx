@@ -58,7 +58,7 @@ export function Computer({ pause }) {
         <div className="taskManager">
           <strong>タスク マネージャー</strong>
           <div>
-            CPU　{cpu}% {busy && <span>処理が限界！</span>}
+            CPU使用率　{cpu}% {busy && <span>処理が追いつかない！</span>}
           </div>
           <svg
             viewBox="0 0 300 60"
@@ -89,11 +89,11 @@ export function Computer({ pause }) {
             />
           </div>
           {full ? (
-            <span>RAM不足　あと{need - cap} GB 必要</span>
+            <span>RAM不足　あと{need - cap} GB必要</span>
           ) : (
             "空き " + (cap - need) + " GB"
           )}
-          <p>SSD　保存済み 108 / 256 GB</p>
+          <p>SSDの使用量　108 / 256 GB</p>
         </div>
       </div>
       <div className="wrap">
@@ -112,7 +112,7 @@ export function Computer({ pause }) {
         <Tabs labels={["4 GB", "8 GB", "16 GB", "32 GB"]} v={ram} set={size} />
       </div>
       <em>
-        学習用の仮想値（OSを含む）。
+        数値はOSの分も含めた授業用の例です。
         {full
           ? "RAMを増やしてみよう。"
           : busy
@@ -168,8 +168,8 @@ export function Touch() {
               <h2>
                 X {pt[0]}　Y {pt[1]}
               </h2>
-              <b>出力　その位置に色を表示</b>
-              <p>１つの画面に２つの働き！</p>
+              <b>出力　指の動きに合わせて線を描く</b>
+              <p>1つの画面が入力と出力の両方を担当！</p>
             </>
           ) : (
             <>
@@ -177,7 +177,7 @@ export function Touch() {
               <p>
                 画面に線を引くとき、
                 <br />
-                何を受け取り、何を返す？
+                画面は何を受け取り、何を表示する？
               </p>
             </>
           )}
@@ -223,10 +223,10 @@ export function Climate({ id, pause }) {
       : delta > 0
         ? auto || winter
           ? "暖房"
-          : "冷房を休む"
+          : "冷房を一時停止"
         : auto || !winter
           ? "冷房"
-          : "暖房を休む";
+          : "暖房を一時停止";
   const moving = action === "冷房" || action === "暖房";
   useTick(
     () => {
@@ -266,7 +266,7 @@ export function Climate({ id, pause }) {
               fill="none"
             />
           </svg>
-          破線は設定温度　横軸は時間
+          実線は室温、破線は設定温度。右に進むほど時間がたつ。
         </div>
         <div>
           {auto && (
@@ -287,17 +287,17 @@ export function Climate({ id, pause }) {
           </button>
           <p>
             {auto
-              ? "夏と冬を切り替えてみよう。"
+              ? "同じ設定温度で夏と冬を切り替えてみよう。"
               : winter
-                ? "室温が低いときに温める。"
-                : "室温が高いときに冷やす。"}
+                ? "室温が設定温度より低いときに部屋を暖める。"
+                : "室温が設定温度より高いときに部屋を冷やす。"}
           </p>
         </div>
       </div>
       <em>
         {auto
           ? "室温と設定温度を比べて冷房・暖房を選ぶ例。機種によって動作は異なる。"
-          : "設定温度に近づく様子を早送りで見る学習用モデル。"}
+          : "室温の変化を早送りで表示しています。"}
       </em>
     </>
   );

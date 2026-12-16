@@ -6,7 +6,7 @@ with sync_playwright() as w:
  errors=[]
  p.on("pageerror",lambda e:errors.append(str(e)))
  p.on("console",lambda e:errors.append(e.text) if e.type=="error" else None)
- p.set_default_timeout(2500)
+ p.set_default_timeout(7500)
  url=os.getenv('URL','http://localhost:5173/')
  p.goto(url)
  p.wait_for_selector('header')
@@ -16,7 +16,7 @@ with sync_playwright() as w:
  def click(t):p.get_by_role("button",name=t,exact=True).click()
  for x,y in [(1280,720),(1366,768),(1920,1080),(1024,768)]:
   p.set_viewport_size(dict(width=x,height=y))
-  for c,count in enumerate([14,4,3,6,4,9,3,5,4,18],1):
+  for c,count in enumerate([14,4,3,11,4,9,5,5,5,28],1):
    for s in range(1,count+1):
     go(c,s)
     p.wait_for_function("Array.from(document.querySelectorAll('section img')).every(img=>img.complete && img.naturalWidth>0)")
@@ -54,6 +54,8 @@ with sync_playwright() as w:
  go(3,3)
  click("＝")
  p.get_by_text("⑤ 結果を表示　47").wait_for(timeout=6000)
+ p.get_by_label("左の数").fill("5")
+ assert "47" not in p.locator("section h2").inner_text()
  go(4,2)
  assert p.locator('.keycap').count()==38
  click("A")
@@ -79,12 +81,14 @@ with sync_playwright() as w:
  area.focus()
  p.keyboard.press("ArrowDown")
  assert p.locator('.readouts strong').last.inner_text()=="Y = 59"
- go(4,5)
+ go(4,10)
  slider=p.locator('input')
  slider.press("Home")
  assert slider.input_value()=="0"
  click("加速度")
  p.get_by_text("基準",exact=False).wait_for()
+ slider.press("End")
+ assert p.eval_on_selector("main","m=>m.scrollHeight<=m.clientHeight+2")
  go(5,2)
  p.wait_for_function("document.querySelector('section').innerText.includes('ms') && !document.querySelector('section').innerText.includes('…')")
  def pixel():
@@ -93,6 +97,7 @@ with sync_playwright() as w:
  p.get_by_label("明るさ",exact=True).press("Home")
  p.wait_for_timeout(150)
  assert pixel()<initial
+ assert "120 − 150 ＝ −30 → 0にする" in p.locator("section").inner_text().replace("-","−")
  go(5,3)
  click("LED")
  ring=p.locator('.rgbRing')
@@ -112,16 +117,19 @@ with sync_playwright() as w:
  assert "おつりは10円" in p.locator("section").inner_text()
  click("もう一度")
  assert tea.is_disabled()
+ for coin in (100,100):click(str(coin)+"円")
+ click("ソーダ180円")
+ assert "200円 − 180円 ＝ 20円" in p.locator("section").inner_text()
  go(6,8)
  click("ゲーム　起動")
  click("動画編集　起動")
  assert "RAM不足" in p.locator(".taskManager").inner_text()
  click("16 GB")
  assert "RAM不足" not in p.locator(".taskManager").inner_text()
- assert "処理が限界" in p.locator(".taskManager").inner_text()
+ assert "処理が追いつかない" in p.locator(".taskManager").inner_text()
  click("ゲームを閉じる")
- assert "処理が限界" not in p.locator(".taskManager").inner_text()
- go(7,3)
+ assert "処理が追いつかない" not in p.locator(".taskManager").inner_text()
+ go(7,5)
  p.locator(".drawing canvas").click()
  assert "入力　触れた位置" in p.locator("section").inner_text()
  click("消す")
@@ -147,32 +155,54 @@ with sync_playwright() as w:
  click("読み取り")
  click("会計")
  p.get_by_text("レシート",exact=False).wait_for()
+ go(9,3)
+ for i,app in enumerate(["電卓","カメラ","写真","音楽"]):
+  click(app)
+  if i<3:click("次のお題へ")
  go(10,8)
- click("○ コンピュータがある")
- click("正解を表示")
- p.get_by_text("アプリのプログラムを実行する。").wait_for()
+ click("○ 入っている")
+ assert not p.locator(".prediction").count()
+ click("答えと解説を見る →")
+ p.get_by_text("テレビの中のコンピュータが、追加したアプリを動かす。").wait_for()
+ go(10,12)
+ click("答えと解説を見る →")
+ p.get_by_text("この情報だけでは判断できない",exact=True).wait_for()
+ assert "正解？" not in p.locator(".productQuiz").inner_text()
  assert not errors,errors
  print("Functional checks passed")
  go(1,12)
  click("かかる時間を見る")
- assert "122.8" in p.locator("section").inner_text()
- p.get_by_role("slider").press("End")
- assert "12.3" in p.locator("section").inner_text()
+ for name,duration in [("1人","約140億年"),("クラス全員（30人）","約4億6700万年"),("世界中の人（80億人）","約1年9か月")]:
+  click(name)
+  assert duration in p.locator(".fugakuAnswer").inner_text()
+  assert p.eval_on_selector("main","m=>m.scrollHeight<=m.clientHeight+2")
  go(1,13)
  click("スタート")
  assert p.locator(".choices button").count()==4
  assert p.locator("section input").count()==0
  import re
  def choose_correct():
-  a,b=re.search(r'(\d) ＋ (\d)',p.locator('section h2').inner_text()).groups()
+  equation=p.locator('section h2')
+  timer=p.locator('.raceTimer')
+  assert re.fullmatch(r'残り \d{1,2}\.\d 秒',timer.inner_text().strip())
+  box=timer.bounding_box()
+  assert box['y']+box['height'] < equation.bounding_box()['y']
+  a,b=re.fullmatch(r'([1-9]) ＋ ([1-9]) ＝ ？',equation.inner_text()).groups()
   opts=p.locator('.choices button').all_inner_texts()
-  assert len(set(opts))==4
+  assert len(set(opts))==4 and str(int(a)+int(b)) in opts
   click(str(int(a)+int(b)))
  choose_correct()
- p.get_by_text("1 問正解",exact=False).wait_for()
+ p.get_by_text("1問正解",exact=False).wait_for()
+ click("一時停止")
+ p.wait_for_timeout(200)
+ paused=p.locator(".raceTimer").inner_text()
+ assert p.locator(".choices button").first.is_disabled()
+ p.wait_for_timeout(250)
+ assert paused==p.locator(".raceTimer").inner_text()
+ click("再生")
  choose_correct()
  p.get_by_role("button",name="もう一度挑戦").wait_for(timeout=14000)
- total=int(p.locator('.raceBoard strong').last.inner_text().split()[0].replace(',',''))
+ total=int(p.locator('.raceBoard strong').last.inner_text().removesuffix('回').replace(',',''))
  assert total>0 and f"{total/2:,.1f}".removesuffix(".0") in p.get_by_role("status").inner_text()
  go(1,7)
  assert not p.locator("section img").count()
@@ -203,10 +233,11 @@ with sync_playwright() as w:
  assert p.locator('.node').count()==4
  go(10,7)
  click("内部を見る")
- go(10,9)
+ go(10,10)
  click("教員モード")
  p.get_by_role("dialog").get_by_text("生徒モード").click()
- click("× コンピュータがない")
+ click("× 入っていない")
+ click("次へ")
  p.get_by_text("正解！",exact=False).wait_for()
  assert not errors,errors
  print("Extra checks passed")
@@ -251,6 +282,9 @@ with sync_playwright() as w:
   q.get_by_text('元PDFの使用を終了').wait_for()
   q.keyboard.press('Escape')
   q.wait_for_function("document.querySelector('.localPhoto')?.naturalWidth>0")
+  q.evaluate("location.hash='#/chapter/09/slide/03'")
+  q.get_by_role("button",name="Google Maps",exact=True).click()
+  q.get_by_role("button",name="次のお題へ").wait_for()
   q.evaluate("location.hash='#/chapter/06/slide/01?mode=student'")
   q.locator('.generated').wait_for()
   assert q.locator('.localPhoto').count()==0

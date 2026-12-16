@@ -94,6 +94,9 @@
 .software p {
   margin: 0.65em 0;
 }
+section[data-id="607"] {
+  gap: 0.55em;
+}
 .deskPhoto {
   width: min(86vh, 90vw);
 }
@@ -643,4 +646,106 @@ section:has(.localPhoto) > small::before {
   margin-top: 1em;
   padding-top: 1em;
   border-top: 1px solid var(--line);
+}
+.appDemo {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+  gap: 2em;
+  align-items: center;
+  width: min(93vw, 152vh);
+}
+.homeScreen {
+  position: relative;
+}
+.homeScreen img {
+  display: block;
+  width: 100%;
+  border-radius: 0.55em;
+}
+.homeScreen button {
+  position: absolute;
+  width: 11%;
+  height: 26%;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 3px solid transparent;
+  border-radius: 18%;
+}
+.homeScreen button:hover:not(:disabled),
+.homeScreen button.match,
+.homeScreen button:focus-visible {
+  border-color: #5ffdeb;
+  box-shadow: 0 0 15px #41e6ff88;
+  background: #40edff18;
+}
+.homeScreen button.tryAgain {
+  border-color: #ffc156;
+}
+.productQuiz .tabs {
+  gap: 0.4em;
+}
+.productQuiz .tabs button {
+  padding: 0.5em 0.7em;
+}
+.productQuiz .prediction {
+  color: var(--soft);
+}
+.productQuiz > img,
+.productQuiz > .generated {
+  height: 44vh;
+}
+.productQuiz p {
+  line-height: 1.55;
+}
+@media (max-width: 850px) {
+  .appDemo {
+    grid-template-columns: 1fr;
+    gap: 1em;
+  }
+  .productQuiz > img,
+  .productQuiz > .generated {
+    height: 30vh;
+  }
+}
+.appDemo.androidDemo {
+  width: min(90vw, 99vh);
+  grid-template-columns: 1fr 1.2fr;
+}
+.androidDemo .homeScreen {
+  aspect-ratio: 188/212;
+  overflow: hidden;
+  border-radius: 0.6em;
+  background: white;
+}
+.androidDemo .homeScreen img {
+  position: absolute;
+  top: -24%;
+  border-radius: 0;
+}
+.androidDemo .homeScreen button {
+  width: 21%;
+  height: 23%;
+  border-radius: 0.5em;
+}
+.androidDemo .homeScreen button.match,
+.androidDemo .homeScreen button:hover:not(:disabled) {
+  border-color: #098172;
+  background: #43efb529;
+}
+@media (max-width: 850px) {
+  .appDemo.androidDemo {
+    grid-template-columns: 1fr;
+  }
+  .androidDemo .homeScreen {
+    width: min(76vw, 36vh);
+    justify-self: center;
+  }
+}
+.appDemo h2 {
+  font-size: 1.35em;
+  text-wrap: balance;
+}
+section[data-id="905"] {
+  gap: 0.48em;
 }

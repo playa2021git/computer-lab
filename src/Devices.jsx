@@ -35,7 +35,7 @@ export function Flow({ step = 4, focus = -1 }) {
     </div>
   );
 }
-function Calc({ send }) {
+function Calc({ send, clear }) {
   const [a, A] = useState(12),
     [b, B] = useState(35),
     [op, O] = useState(0),
@@ -44,7 +44,10 @@ function Calc({ send }) {
     <>
       <form
         className="wrap"
-        onChange={() => R(null)}
+        onChange={() => {
+          R(null);
+          clear?.();
+        }}
         onSubmit={(e) => {
           e.preventDefault();
           let z = [+a + +b, a - b, a * b, +b ? a / b : "0では割れません"][op];
@@ -129,7 +132,7 @@ function Phone({ pause, sound, S }) {
                 Play(!playing || !sound);
               }}
             >
-              ♪ {sound ? (playing ? "停止" : "再生") : "音声ONで再生"}　{v}
+              ♪ {sound && playing ? "音楽を止める" : "音楽を再生する"}
             </button>,
           ][a]
         }
@@ -170,7 +173,7 @@ export default function Devices(p) {
                 }}
               >
                 <Pic i={i} size={4} />
-                {["カメラアプリ", "OS", "撮像部"][j]}
+                {["カメラアプリ", "OS", "カメラ"][j]}
               </button>
             </React.Fragment>
           ))}
@@ -178,12 +181,12 @@ export default function Devices(p) {
         <h2>
           {
             [
-              "カメラを押そう",
-              "アプリが撮影を依頼",
-              "OSが機器に指令",
-              "光を画像に変換",
-              "OSを通して画像が戻る",
-              "アプリに画像を表示",
+              "カメラアプリを押して撮影しよう。",
+              "アプリがOSに撮影を頼む。",
+              "OSがカメラに撮影を指示する。",
+              "カメラが光を画像データに変える。",
+              "画像データがOSを通ってアプリに届く。",
+              "アプリが写真を画面に表示する。",
             ][Math.min(n, 5)]
           }
         </h2>
@@ -203,6 +206,11 @@ export default function Devices(p) {
     <>
       {calc && (
         <Calc
+          clear={() => {
+            R(null);
+            N(0);
+            A(false);
+          }}
           send={(z) => {
             R(z);
             N(1);
@@ -210,6 +218,7 @@ export default function Devices(p) {
           }}
         />
       )}
+      {id === 301 && !n && <h2>キーボードで文字を打つと、どの装置が働く？</h2>}
       <Flow
         step={id === 301 ? n : 4}
         focus={id === 301 ? -1 : [-1, 0, 2, 1, 1, 3][n]}
@@ -228,11 +237,11 @@ export default function Devices(p) {
           <h2>
             {
               [
-                "処理を始めよう",
-                "① 入力を取り込む",
-                "② 記憶装置に置く",
-                "③ CPUで演算",
-                "④ 出力を指示",
+                "「＝」を押して計算の流れを見よう。",
+                "① 数字と計算記号を読み取る",
+                "② 数字と計算記号を記憶する",
+                "③ CPUが計算する",
+                "④ CPUが画面に結果を出すよう指示する",
                 "⑤ 結果を表示　" + (r ?? ""),
               ][Math.min(5, n)]
             }
@@ -266,7 +275,7 @@ export default function Devices(p) {
               1ステップ
             </button>
           </div>
-          <em>学習用の簡易モデル。実際のCPU性能は変わりません。</em>
+          <em>表示速度を変えると、計算の流れをゆっくり確認できます。</em>
         </>
       )}
     </>

@@ -9,39 +9,39 @@ import "./everyday.css";
 const storage = [
   [
     "ram",
-    "データを高速で出し入れ。",
+    "作業中のデータをすばやく読み書きする。",
     "使っているアプリや書きかけの文章を一時的に置く。",
     "電源を切ると内容は消える。",
   ],
   [
     "ssd",
-    "ノートPCの中にある保存場所。",
+    "パソコンの中にデータを保存する。",
     "写真やアプリを、基板の上のチップに記録する。",
-    "電源を切っても残る。",
+    "電源を切ってもデータは残る。",
   ],
   [
     "hdd",
     "どこにデータを書き込む？",
     "銀色の円盤を回し、アームの先で読み書きする。",
-    "録画番組などを保存できる。",
+    "録画したテレビ番組などを保存できる。",
   ],
   [
     "sd",
-    "写真をどこに保存する？",
+    "小さなメモリーカードに保存する。",
     "デジタルカメラから取り出して、写真をパソコンに移せる。",
-    "小さな仲間に microSDカードがある。",
+    "写真はSDカードの仲間。小型のものをmicroSDカードと呼ぶ。",
   ],
   [
     "./lesson/usb.png",
-    "作品を別のパソコンに運ぶ。",
+    "作品を別のパソコンに移すには？",
     "USB端子に差し込み、ファイルをコピーする。",
-    "取り外しても作品は残る。",
+    "別のパソコンに差すと、作品を開ける。",
   ],
   [
     "dvd",
-    "円盤にデータを記録。",
+    "光でデータを読み取る。",
     "CDやDVDにレーザー光を当てて、音楽や映像を読み出す。",
-    "円盤を出し入れする機器がドライブ。",
+    "ディスクを読み取る機器をドライブと呼ぶ。",
   ],
 ];
 const sensors = [
@@ -49,29 +49,41 @@ const sensors = [
   ["照度", "bh1750.jpg", "スマホ", "外が明るいと画面を明るくする。"],
   ["距離", "vl53l0x.jpg", "ロボット掃除機", "壁に近づくと向きを変える。"],
   ["加速度", "mpu6050.jpg", "スマホ", "重力の向きから傾きを調べ、画面を回す。"],
-  ["マイク", "mic", "録音", "空気の振動を電気信号に変える。"],
-  ["カメラ", "webcam", "撮影", "光を取り込んで画像にする。"],
+  [
+    "マイク",
+    "mic",
+    "録音",
+    "声で空気が振動すると、マイクがその振動を電気信号に変える。",
+  ],
+  [
+    "カメラ",
+    "webcam",
+    "撮影",
+    "レンズを通った光をセンサが受け取り、画像のデータに変える。",
+  ],
 ];
-function Sensors({ lab }) {
-  const [i, set] = useState(0),
+function Sensors({ lab, initial = 0 }) {
+  const [i, set] = useState(initial),
     [v, change] = useState(30);
   const [name, file, product, what] = sensors[i];
   const results = [
-    v > 26 ? "冷房を強める" : "冷房を休む",
+    v > 26 ? "冷房を強める" : "冷房を止める",
     v < 300 ? "画面を暗くする" : "画面を明るくする",
     v <= 15 ? "止まって向きを変える" : "前へ進む",
     v > 45 ? "画面を横向きにする" : "画面を縦向きにする",
   ];
   return (
     <>
-      <Tabs
-        labels={sensors.slice(0, lab ? 4 : 6).map((s) => s[0])}
-        v={i}
-        set={(j) => {
-          set(j);
-          change([30, 500, 50, 0][j] ?? 0);
-        }}
-      />
+      {lab && (
+        <Tabs
+          labels={sensors.slice(0, 4).map((s) => s[0])}
+          v={i}
+          set={(j) => {
+            set(j);
+            change([30, 500, 50, 0][j] ?? 0);
+          }}
+        />
+      )}
       <div className="labPair">
         <Material
           src={file.endsWith(".jpg") ? "./lesson/" + file : file}
@@ -82,8 +94,16 @@ function Sensors({ lab }) {
           {!lab ? (
             <>
               <h2>
-                {name}
-                {i < 4 ? "センサ" : ""}
+                {
+                  [
+                    "部屋の温度を測る",
+                    "周りの明るさを測る",
+                    "壁までの距離を測る",
+                    "スマホの傾きを調べる",
+                    "声を取り込む",
+                    "光を取り込む",
+                  ][i]
+                }
               </h2>
               {what}
             </>
@@ -95,6 +115,7 @@ function Sensors({ lab }) {
                 style={{
                   filter:
                     i === 1 ? "brightness(" + (0.25 + v / 900) + ")" : "none",
+                  width: i === 3 ? "fit-content" : undefined,
                   transform: i === 3 ? "rotate(" + v + "deg)" : "none",
                 }}
               >
@@ -114,9 +135,9 @@ function Sensors({ lab }) {
                 {
                   [
                     "冷房の設定は26℃",
-                    "300 lx で切り替え",
-                    "壁まで15 cm で停止",
-                    "基準は縦向きの0°",
+                    "300 lx（ルクス）で切り替える",
+                    "壁まで15 cm以下で向きを変える",
+                    "縦が基準。45°を超えると横向き",
                   ][i]
                 }
               </p>
@@ -133,7 +154,7 @@ function Sensors({ lab }) {
             max={[50, 1000, 100, 90][i]}
             unit={["℃", " lx", " cm", "°"][i]}
           />
-          <em>センサの値を変えて試す学習用モデル</em>
+          <em>スライダーを動かして、機器の反応が変わるところを探そう。</em>
         </>
       )}
     </>
@@ -159,7 +180,11 @@ function Software({ catalog }) {
         <div className="labPair">
           <img src={logo(i)} alt={os[i][0]} />
           <div>
-            {os[i][2]} を動かす基本ソフトウェア<h2>{os[i][0]}</h2>
+            <h2>
+              {os[i][2]}の<b>{os[i][0]}</b>
+            </h2>
+            <p>OSは機器を管理し、アプリが使えるようにする。</p>
+            <p>例えば、動画アプリの音をスピーカーやイヤホンに送る。</p>
           </div>
         </div>
       </>
@@ -172,7 +197,7 @@ function Software({ catalog }) {
             <h2>{name}</h2>
             <div>
               {j ? (
-                <Material src="apps" alt="文書作成や撮影のアプリ" />
+                <Material src="apps" alt="スマホのアプリ一覧" />
               ) : (
                 os
                   .slice(0, 3)
@@ -181,10 +206,10 @@ function Software({ catalog }) {
                   ))
               )}
             </div>
-            <b>{j ? "文書作成・撮影・音楽" : "Windows ・ iOS ・ Android"}</b>
+            <b>{j ? "カメラ・写真・音楽" : "Windows ・ iOS ・ Android"}</b>
             <p>
               {j
-                ? "使う人の目的に合わせて働く。"
+                ? "写真を撮る、音楽を聴くなどの目的に合わせて使う。"
                 : "機器を管理し、アプリを動かす。"}
             </p>
           </div>
@@ -196,12 +221,13 @@ function Software({ catalog }) {
 export function Everyday(p) {
   const { id, n, N } = p,
     [i, set] = useState(0);
+  const photos = React.useContext(Classroom);
   if (id >= 601 && id <= 606) {
     const [file, title, body, detail] = storage[id - 601];
     return (
       <div className="labPair">
         <Material
-          src={file.endsWith(".jpg") ? "./lesson/" + file : file}
+          src={id === 604 && !photos.sd ? "./lesson/sd-cards.png" : file}
           alt={title}
         />
         <div>
@@ -216,40 +242,36 @@ export function Everyday(p) {
     case 401:
     case 701: {
       const input = id === 401;
-      const items = input
-        ? [
-            [17, "キーボード", "キーを押して文字を送る"],
-            [18, "マウス", "動かした向きと量を送る"],
-            [11, "カメラ", "映像を取り込む"],
-            [12, "マイク", "声を取り込む"],
-          ]
-        : [
-            [1, "ディスプレイ", "画面に映す"],
-            [20, "プリンター", "紙に印刷する"],
-            [19, "スピーカー", "音を鳴らす"],
-          ];
       return (
-        <>
-          <h2>
-            {input
-              ? "データや指令をコンピュータに送る。"
-              : "処理した結果を外に伝える。"}
-          </h2>
-          <div className="realRow">
-            {items.map(([index, label, text]) => (
-              <div key={index}>
-                <Pic i={index} size={9} />
-                <b>{label}</b>
-                {text}
-              </div>
-            ))}
+        <div className="labPair">
+          <Material
+            src={input ? "./lesson/keyboard.jpg" : "display"}
+            alt={input ? "キーボード" : "ディスプレイ"}
+          />
+          <div>
+            <h2>
+              {input
+                ? "人の操作をコンピュータに伝える。"
+                : "コンピュータの処理結果を人に伝える。"}
+            </h2>
+            <p>
+              {input
+                ? "キーボードの「A」を押すと、どのキーを押したかが伝わる。"
+                : "文字を入力すると、ディスプレイにその文字が映る。"}
+            </p>
           </div>
-        </>
+        </div>
       );
     }
+    case 407:
+    case 408:
     case 404:
+    case 409:
+    case 410:
+    case 411:
+      return <Sensors initial={[404, 409, 410, 411, 407, 408].indexOf(id)} />;
     case 405:
-      return <Sensors lab={id === 405} />;
+      return <Sensors lab />;
     case 406:
       return (
         <>
@@ -258,7 +280,7 @@ export function Everyday(p) {
             {...p}
             label="答えを見る"
             steps={[
-              "人の操作のほかに、温度・明るさ・距離も入力。",
+              "人の操作のほかに、センサが測った温度や明るさ、距離も入力になる。",
               "音や画像もデータとして取り込める。",
             ]}
           />
@@ -276,7 +298,7 @@ export function Everyday(p) {
             <div>
               {id === 501 ? (
                 <>
-                  <h2>CPUの２つの働き</h2>
+                  <h2>CPUの2つの働き</h2>
                   <p>
                     <b>演算</b>　計算したり比べたりする。
                   </p>
@@ -286,12 +308,12 @@ export function Everyday(p) {
                 </>
               ) : (
                 <>
-                  <h2>SoCとは？</h2>１つのチップに機能をまとめたもの。
+                  <h2>SoCとは？</h2>いくつもの機能を1つのチップにまとめたもの。
                   <p>
                     <b>CPU</b>　演算と制御
                   </p>
                   <p>
-                    <b>GPU</b>　画像などの並列処理
+                    <b>GPU</b>　画像などの計算を同時に進める
                   </p>
                   <p>
                     <b>NPU</b>　AIの計算
@@ -310,6 +332,8 @@ export function Everyday(p) {
     case 502:
       return <PixelLab />;
     case 503:
+    case 704:
+    case 705:
     case 702:
       return <Control {...p} />;
     case 504:
@@ -323,14 +347,16 @@ export function Everyday(p) {
               alt="狭い机はノートでいっぱい。広い机には教科書、辞書、Chromebookも広がる。"
             />
             <div>
-              <b>狭い机はノートでいっぱい</b>
-              <b>広い机は資料も広げられる</b>
+              <b>狭い机にはノートだけ</b>
+              <b>広い机には資料も置ける</b>
             </div>
           </div>
           <p className="bigLesson">
             机（RAM）が広いと、同時に使える資料が増える。
           </p>
-          <em>左右のノートは同じ大きさ。資料をしまう本棚がSSD。　AI生成図</em>
+          <em>
+            資料をしまう本棚は、データを保存するSSDにあたる。（AI生成画像）
+          </em>
         </>
       );
     case 608:
@@ -349,7 +375,7 @@ export function Everyday(p) {
               <h2>
                 {
                   [
-                    "リモコンを押すと？",
+                    "リモコンの温度ボタンを押すと？",
                     "どこから風が出る？",
                     "中にコンピュータがある！",
                   ][i]
@@ -371,7 +397,7 @@ export function Everyday(p) {
       return (
         <>
           <div className="realRow">
-            {["S　センサ", "C　コンピュータ", "A　動かす装置"].map((t, j) => (
+            {["① センサ", "② コンピュータ", "③ モーター"].map((t, j) => (
               <div key={j}>
                 <Material
                   src={["./lesson/mcp9808.jpg", "control", "blower"][j]}
@@ -389,8 +415,149 @@ export function Everyday(p) {
     case 804:
     case 805:
       return <Climate {...p} />;
+    case 905:
+      return <AppLesson />;
     case 901:
     case 904:
       return <Software catalog={id === 904} />;
   }
+}
+
+const pdfMissions = [
+  [
+    "初めて行く駅までの道を調べたい。",
+    1,
+    "地図アプリが目的地までの道順を調べる。",
+  ],
+  ["木工で作った作品を撮りたい。", 6, "カメラアプリがOSを通してカメラを使う。"],
+  ["昨日撮った写真を見たい。", 7, "写真アプリで保存した写真を探せる。"],
+  ["好きな曲を聴きたい。", 17, "音楽アプリが曲を再生する。"],
+];
+const pdfApps = [
+  "地図フォルダ",
+  "Google Maps",
+  "乗換案内",
+  "Swarm",
+  "写真フォルダ",
+  "Instagram",
+  "カメラ",
+  "写真",
+  "通信フォルダ",
+  "Chrome",
+  "Chatwork",
+  "Discord",
+  "Foodie",
+  "InShot",
+  "Vont",
+  "Peachy",
+  "情報フォルダ",
+  "Spotify",
+  "radiko",
+  "Filmarks",
+  "ゲームフォルダ",
+  "Two Dots",
+  "Walkr",
+  "マリオカート",
+];
+const androidApps = [
+  "電卓",
+  "カレンダー",
+  "カメラ",
+  "時計",
+  "連絡先",
+  "書類",
+  "お絵描き",
+  "ファイル管理",
+  "Firefox",
+  "ライト",
+  "写真",
+  "GitHub",
+  "キーボード",
+  "ホーム画面の設定",
+  "メッセージ",
+  "音楽",
+];
+const androidMissions = [
+  [
+    "買い物の合計金額を計算したい。",
+    0,
+    "電卓アプリが入力した数を足して、合計を表示する。",
+  ],
+  [pdfMissions[1][0], 2, pdfMissions[1][2]],
+  [pdfMissions[2][0], 10, pdfMissions[2][2]],
+  [pdfMissions[3][0], 15, pdfMissions[3][2]],
+];
+function AppLesson() {
+  const { apps } = React.useContext(Classroom);
+  return <AppChallenge key={apps || "android"} apps={apps} />;
+}
+function AppChallenge({ apps }) {
+  const missions = apps ? pdfMissions : androidMissions,
+    appNames = apps ? pdfApps : androidApps;
+  const [task, setTask] = useState(0),
+    [choice, choose] = useState(null);
+  const [goal, correct, reason] = missions[task];
+  const solved = choice === correct;
+  return (
+    <>
+      <p>アプリは、やりたいことに合わせて選んで使うソフトウェア。</p>
+      <div className={apps ? "appDemo" : "appDemo androidDemo"}>
+        <div className="homeScreen">
+          <img src={apps || "./lesson/launcher.png"} alt="スマホのアプリ一覧" />
+          {appNames.map((name, i) => (
+            <button
+              key={name}
+              aria-label={name}
+              aria-pressed={choice === i}
+              className={choice === i ? (solved ? "match" : "tryAgain") : ""}
+              style={
+                apps
+                  ? {
+                      left: (i % 8 >= 4 ? 53.1 : 2.1) + (i % 4) * 11.7 + "%",
+                      top: 17 + Math.floor(i / 8) * 27 + "%",
+                    }
+                  : {
+                      left: 4 + (i % 4) * 23.4 + "%",
+                      top: 1 + Math.floor(i / 4) * 25 + "%",
+                    }
+              }
+              onClick={() => choose(i)}
+            />
+          ))}
+        </div>
+        <div className="stack">
+          <b>
+            お題 {task + 1} / {missions.length}
+          </b>
+          <h2>{goal}</h2>
+          <p aria-live="polite">
+            {solved
+              ? reason
+              : choice === null
+                ? "使うアプリを画面から選ぼう。"
+                : appNames[choice] +
+                  "を選んだね。" +
+                  appNames[correct] +
+                  "を探してみよう。"}
+          </p>
+          {solved && (
+            <button
+              className="primary"
+              onClick={() => {
+                choose(null);
+                setTask((task + 1) % missions.length);
+              }}
+            >
+              {task === missions.length - 1 ? "最初のお題に戻る" : "次のお題へ"}
+            </button>
+          )}
+        </div>
+      </div>
+      <em>
+        {apps
+          ? "出典　授業資料「2023コンピュータの仕組み」24ページ"
+          : "Android のアプリ一覧　Fossify Launcher（GPL v3）"}
+      </em>
+    </>
+  );
 }

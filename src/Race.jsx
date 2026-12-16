@@ -79,8 +79,8 @@ export default function Race({ pause }) {
     if (value === q.sum) setScore((s) => s + 1);
     setLast(
       value === q.sum
-        ? "正解！"
-        : "惜しい！　" + q.a + " ＋ " + q.b + " ＝ " + q.sum,
+        ? "前の問題は正解！"
+        : "前の問題の答え　" + q.a + " ＋ " + q.b + " ＝ " + q.sum,
     );
     setQ(question(q));
   }
@@ -147,25 +147,35 @@ export default function Race({ pause }) {
           <span>
             <UserRound /> あなた
           </span>
-          <strong>{score} 問正解</strong>
+          <strong>{score}問正解</strong>
         </div>
         <b>VS</b>
         <div>
           <span>
             <Cpu /> {opponent}
           </span>
-          <strong>{format(count)} 回</strong>
+          <strong className={count >= 1e11 ? "longCount" : ""}>
+            {format(count)}回
+          </strong>
         </div>
       </div>
       {running ? (
         <>
-          <div className="countdown">
-            <div style={{ width: ms / 100 + "%" }} />
+          <div className="raceTimer">
+            <div className="countdown" aria-hidden="true">
+              <div style={{ width: ms / 100 + "%" }} />
+            </div>
+            <span>
+              残り <b>{(Math.ceil(ms / 100) / 10).toFixed(1)}</b> 秒
+            </span>
           </div>
-          <h2>
-            {(Math.ceil(ms / 100) / 10).toFixed(1)} 秒　
-            {screen === "race" ? q.a + " ＋ " + q.b + " ＝ ？" : "計測中"}
-          </h2>
+          {screen === "race" ? (
+            <h2 className="sumQuestion">
+              {q.a} ＋ {q.b} ＝ ？
+            </h2>
+          ) : (
+            <h2>{pause ? "一時停止中" : "足し算の回数を計測中"}</h2>
+          )}
           {screen === "race" && (
             <>
               <div className="choices">
@@ -192,19 +202,24 @@ export default function Race({ pause }) {
               {score ? (
                 <>
                   <p>
-                    {format(count)} 回 ÷ {score} 問
+                    {format(count)} ÷ {score} ＝{" "}
+                    {Number.isInteger(count / score) ? "" : "約"}
+                    {format(count / score)}
                   </p>
-                  <h2>
-                    10秒で、{record ? "iPhone 18 Pro" : "端末"}はあなたの{" "}
-                    <b>約 {format(count / score)} 倍</b> 計算した！
+                  <h2 className="raceResult">
+                    端末の計算回数は、あなたの正解数の
+                    <b>
+                      {Number.isInteger(count / score) ? "" : "約"}
+                      {format(count / score)}倍
+                    </b>
                   </h2>
                 </>
               ) : (
-                <h2>正解が0問だと倍率は出せません。もう一度挑戦！</h2>
+                <h2>まずは1問正解して、端末と比べよう！</h2>
               )}
             </div>
           ) : (
-            <h2>10秒で何問解ける？　4つから答えを選ぼう。</h2>
+            <h2>10秒で何問解ける？　4つの中から答えを選ぼう。</h2>
           )}
           <div className="wrap">
             <button
@@ -232,12 +247,12 @@ export default function Race({ pause }) {
             )}
           </div>
           <em>
-            1桁の足し算。人は読んで選ぶ時間も含みます。
+            どちらも1桁の数どうしの足し算です。
             {record
-              ? "端末側は共有された10秒の記録を均等に再生します。"
-              : "端末側はこのブラウザでの実測です。"}
+              ? "共有された記録を10秒かけて再生します。"
+              : "この端末の計算回数をブラウザで測ります。"}
             <br />
-            倍率は計算回数の比です。チップ自体の性能を示す値ではありません。
+            あなたの10秒には、問題を読んで答えを選ぶ時間も含まれます。
           </em>
         </>
       )}

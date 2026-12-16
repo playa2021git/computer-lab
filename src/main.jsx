@@ -39,6 +39,7 @@ const full = () =>
     : document.documentElement.requestFullscreen()
   ).catch(() => alert("全画面を利用できません"));
 function App() {
+  const [answers, setAnswers] = useState({});
   const [originals, replace] = useState({});
   useEffect(
     () => () =>
@@ -68,7 +69,8 @@ function App() {
   const slide = slides[i],
     { id, c, s, title, path } = slide,
     ch = chapters[c];
-  function reset(replay = false) {
+  function reset(replay = false, navigation = false) {
+    if (!navigation) setAnswers((prev) => ({ ...prev, [id]: undefined }));
     P(false);
     N(0);
     R((x) => x + 1);
@@ -82,7 +84,7 @@ function App() {
     function sync() {
       I(route());
       K(student());
-      reset();
+      reset(false, true);
       M("");
     }
     if (!location.hash) history.replaceState(null, "", path);
@@ -214,6 +216,8 @@ function App() {
                   sound,
                   S,
                   reduce,
+                  answers,
+                  setAnswers,
                   schoolPhoto,
                   next: () => go(i + 1),
                 }}

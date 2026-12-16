@@ -59,6 +59,21 @@ export function Material({ src, alt = "", className = "", style, ...props }) {
         {...props}
       />
     );
+  const product = {
+    ssd: "ssd.png",
+    display: "monitor-hero.png",
+    apps: "launcher.png",
+  }[src];
+  if (product)
+    return (
+      <img
+        src={"./lesson/" + product}
+        alt={alt}
+        style={style}
+        className={className}
+        {...props}
+      />
+    );
   const cell = cells.get(src);
   if (!cell)
     return (

@@ -861,7 +861,7 @@ section[data-id="604"] [aria-checked="true"]:before {
     radial-gradient(circle at 30% 50%, white 25%, transparent 27%), #159771;
 }
 section[data-id="406"] .stack,
-section[data-id="1018"] .stack {
+section[data-id="1028"] .stack {
   font-size: 0.93em;
 }
 
@@ -900,7 +900,7 @@ section[data-id="802"] .appear:last-child {
 section[data-id="1006"] .node.lit {
   transition: transform 0.2s;
 }
-section[data-id="1018"] .pic {
+section[data-id="1028"] .pic {
   animation: orbit 0.5s;
 }
 .light .node,
@@ -1090,8 +1090,51 @@ section[data-id="110"] .productPhoto img {
   font-size: 1.7em;
   touch-action: manipulation;
 }
-.countdown {
+.fugakuAnswer {
+  display: grid;
+  place-items: center;
+  min-height: 6.4em;
+}
+.fugakuAnswer h2 b {
+  font-size: 1.65em;
+  white-space: nowrap;
+}
+.fugakuPrompt,
+.fugakuAnswer p {
+  font-size: 1.23em;
+  font-weight: 600;
+}
+section[data-id="113"] {
+  gap: 0.55em;
+}
+.raceBoard .longCount {
+  font-size: 1.3em;
+}
+.raceTimer {
   width: min(90vw, 44em);
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.raceTimer span {
+  text-align: right;
+  min-width: 7em;
+}
+.raceTimer b {
+  font-size: 1.32em;
+}
+section .sumQuestion {
+  font-size: 2.5em;
+  line-height: 1.16;
+  white-space: nowrap;
+}
+.raceResult b {
+  white-space: nowrap;
+}
+.countdown {
+  flex: 1;
   height: 8px;
   background: var(--line);
   border-radius: 1em;
@@ -1110,6 +1153,9 @@ section[data-id="110"] .productPhoto img {
   }
   .raceBoard {
     font-size: 2.7vw;
+  }
+  section .sumQuestion {
+    font-size: 8vw;
   }
   .choices {
     font-size: 2.7vw;

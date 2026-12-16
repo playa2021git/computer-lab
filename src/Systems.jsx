@@ -70,19 +70,19 @@ function Scratch() {
         </div>
       </div>
       <div className="wrap">
-        <Range name="外装をこする" v={v} set={V} />
+        <Range name="内部を見せる範囲" unit="%" v={v} set={V} />
         <button
           onClick={() => {
             H([]);
             V(v === 100 ? 0 : 100);
           }}
         >
-          {v === 100 ? "外装に戻す" : "内部を見る"}
+          {v === 100 ? "外観に戻る" : "内部を見る"}
         </button>
       </div>
       {v || holes.length
         ? examples[k][3]
-        : "機器の上を指でなぞって、中をのぞこう。"}
+        : "写真を指やマウスでなぞって、中をのぞこう。"}
     </>
   );
 }
@@ -104,7 +104,7 @@ function POS({ pause }) {
   return (
     <>
       <Tabs
-        labels={items}
+        labels={items.map((item, i) => item + " " + prices[i] + "円")}
         v={k}
         set={(i) => {
           if (step === 0 || step === 4) K(i);
@@ -118,19 +118,16 @@ function POS({ pause }) {
         <b>
           {
             [
-              "商品を選ぼう",
-              "コードを入力",
-              "商品データを検索",
-              "CPUで加算",
-              "表示　" +
-                cart
-                  .map((i) => items[i] + prices[i])
-                  .slice(-3)
-                  .join("・"),
+              "商品を選んで読み取ろう",
+              "バーコードを読み取る",
+              "商品の値段を調べる",
+              "CPUが代金を足す",
+              cart.length &&
+                items[cart.at(-1)] + " " + prices[cart.at(-1)] + "円を追加",
             ][step]
           }
         </b>
-        合計 {sum(cart)} 円
+        {cart.length}点　合計 {sum(cart)}円
         <button
           disabled={!cart.length || step !== 4}
           onClick={() => {
@@ -143,10 +140,10 @@ function POS({ pause }) {
         </button>
       </div>
       <Flow focus={[-1, 0, 2, 1, 3][step]} />
-      <div>販売記録 {history.length} 件（このスライド内）</div>
+      <div>会計した回数　{history.length}回</div>
       {history.length > 0 && (
         <div key={history.length} className="print">
-          レシート　
+          前回のレシート　
           {history
             .at(-1)
             .map((i) => items[i] + " ¥" + prices[i])
@@ -157,20 +154,15 @@ function POS({ pause }) {
     </>
   );
 }
-const answers = [
-  "○ コンピュータがある",
-  "× コンピュータがない",
-  "？ これだけでは判断できない",
-];
+const answers = ["○ 入っている", "× 入っていない", "？ これだけではわからない"];
 export default function Systems(p) {
-  const { id, n, N, kid } = p,
-    [a, A] = useState(-1);
+  const { id, n, N } = p;
   if (id >= 1001 && id <= 1005) {
     const [file, question, answer] = [
       [
         "register",
         "牛乳を買うとき、レジは何をしている？",
-        "商品を読み取り、合計を計算して、売れた商品を記録する。",
+        "バーコードを読み取り、代金を計算し、売れた商品を記録する。",
       ],
       [
         "scanner",
@@ -184,13 +176,13 @@ export default function Systems(p) {
       ],
       [
         "registerMemory",
-        "パンを追加しても、牛乳の値段を覚えているのは？",
-        "会計中はメモリに商品と金額を置く。会計後は販売記録を保存する。",
+        "パンを追加したとき、牛乳の値段はどこにある？",
+        "会計中は商品名と値段をメモリに記憶する。会計が終わると、売上を記録する。",
       ],
       [
         "receipt",
         "お客さんに金額をどう伝える？",
-        "画面に表示する。プリンターでレシートに印刷する。",
+        "画面に表示したり、レシートに印刷したりする。",
       ],
     ][id - 1001];
     return (
@@ -214,7 +206,7 @@ export default function Systems(p) {
       return <POS {...p} />;
     case 1007:
       return <Scratch />;
-    case 1018:
+    case 1028:
       return (
         <>
           <div className="wrap">
@@ -238,44 +230,69 @@ export default function Systems(p) {
         </>
       );
     default: {
-      const [, desc, right, why] = quiz[id - 1008],
-        show = n > 0 || (kid && a >= 0);
+      const index = Math.floor((id - 1008) / 2);
+      const [name, desc, right, why] = quiz[index];
+      const answerPage = id % 2 === 1;
+      const questionId = id - (id % 2);
+      const selected = p.answers[questionId];
+      const src = [
+        "tv",
+        "pencils",
+        "scale",
+        "scale",
+        "fan",
+        "./lesson/ai-camera.jpg",
+        "lift",
+        "grill",
+        "fridge",
+        "vacuum",
+      ][index];
       return (
-        <>
-          <Pic
-            i={[40, 41, 37, 37, 25, 5, 36, 42, 33, 38][id - 1008]}
-            size={8}
-          />
-          <h2>{desc}</h2>
-          <em>外観は一例。問題文の条件で考えよう。</em>
-          <Tabs
-            labels={answers}
-            v={a}
-            set={(i) => {
-              A(i);
-              N(0);
-            }}
-          />
-          {show ? (
-            <div className="answer">
-              <b>
-                {a === -1
-                  ? "正解"
-                  : a === right
-                    ? "正解！"
-                    : "もう一度考えよう"}
-                　{answers[right]}
-              </b>
-              <p>{why}</p>
-            </div>
-          ) : (
-            !kid && (
-              <button className="primary" onClick={() => N(1)}>
-                正解を表示
-              </button>
-            )
-          )}
-        </>
+        <div className="labPair productQuiz">
+          <Material src={src} alt={name} />
+          <div>
+            {answerPage ? (
+              <>
+                {selected !== undefined && (
+                  <p className="prediction">
+                    {selected === right ? "正解！" : "選んだ答え"}　
+                    {answers[selected]}
+                  </p>
+                )}
+                <h2>
+                  <b>
+                    {
+                      [
+                        "入っている",
+                        "入っていない",
+                        "この情報だけでは判断できない",
+                      ][right]
+                    }
+                  </b>
+                </h2>
+                <p>{why}</p>
+                <button onClick={p.next}>
+                  {index === quiz.length - 1 ? "まとめへ" : "次の問題へ"} →
+                </button>
+              </>
+            ) : (
+              <>
+                <h2>{desc}</h2>
+                <p>この製品にコンピュータは入っている？</p>
+                <Tabs
+                  labels={answers}
+                  v={selected}
+                  set={(value) =>
+                    p.setAnswers((prev) => ({ ...prev, [id]: value }))
+                  }
+                />
+                <button className="primary" onClick={p.next}>
+                  答えと解説を見る →
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       );
     }
   }
