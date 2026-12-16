@@ -18,9 +18,9 @@ const examples = [
   ],
   [
     "スマートフォン",
-    "./photos/iphone.jpg",
-    "inside",
-    "小さな本体にカメラや基板が収まる。外観と内部は別機種。",
+    "phoneFace",
+    "phoneBody",
+    "画面の下には、カメラや電池、基板が収まっている。",
   ],
 ];
 function Scratch() {
@@ -82,7 +82,7 @@ function Scratch() {
       </div>
       {v || holes.length
         ? examples[k][3]
-        : "写真を指やマウスでなぞって、中をのぞこう。"}
+        : "画像をなぞって、内部の例を見てみよう。"}
     </>
   );
 }
@@ -154,7 +154,7 @@ function POS({ pause }) {
     </>
   );
 }
-const answers = ["○ 入っている", "× 入っていない", "？ これだけではわからない"];
+const answers = ["○ 入っている", "× 入っていない"];
 export default function Systems(p) {
   const { id, n, N } = p;
   if (id >= 1001 && id <= 1005) {
@@ -238,7 +238,7 @@ export default function Systems(p) {
       const src = [
         "tv",
         "pencils",
-        "scale",
+        "analog",
         "scale",
         "fan",
         "./lesson/ai-camera.jpg",
@@ -260,15 +260,7 @@ export default function Systems(p) {
                   </p>
                 )}
                 <h2>
-                  <b>
-                    {
-                      [
-                        "入っている",
-                        "入っていない",
-                        "この情報だけでは判断できない",
-                      ][right]
-                    }
-                  </b>
+                  <b>{["入っている", "入っていない"][right]}</b>
                 </h2>
                 <p>{why}</p>
                 <button onClick={p.next}>

@@ -1,3 +1,4 @@
+import { Material } from "./Material";
 import { TypingLesson, CoordinateLesson } from "./InputLessons";
 import HardSoft from "./HardSoft";
 import Race from "./Race";
@@ -51,7 +52,7 @@ export default function Lab(p) {
       return (
         <>
           <h2>
-            富岳は1秒間に約<b>44京2000兆回</b>も計算できる。
+            性能試験で、1秒あたり約<b>44京2000兆回</b>の計算。
           </h2>
           <p className="fugakuPrompt">
             1人あたり毎秒1回、休まず計算するとしたら？
@@ -85,12 +86,12 @@ export default function Lab(p) {
           <div className="recap">
             {[
               ["laptop", "ノートパソコン"],
-              ["iphone", "スマートフォン"],
-              ["game", "ゲーム機"],
-              ["super", "スーパーコンピュータ"],
+              ["handset", "スマートフォン"],
+              ["console", "ゲーム機"],
+              ["fugaku", "スーパーコンピュータ"],
             ].map(([file, label]) => (
               <figure key={file}>
-                <img src={"./photos/" + file + ".jpg"} alt="" />
+                <Material src={file} alt={label} />
                 <figcaption>{label}</figcaption>
               </figure>
             ))}

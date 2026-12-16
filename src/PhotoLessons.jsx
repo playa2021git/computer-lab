@@ -3,8 +3,6 @@ import { Material } from "./Material";
 import React, { useState } from "react";
 import { MousePointer2 } from "lucide-react";
 
-let inside = "inside";
-let fromPdf = false;
 async function loadReference(file) {
   if (!file) return null;
   if (file.type === "image/jpeg" || file.type === "image/png")
@@ -25,15 +23,22 @@ async function loadReference(file) {
 }
 export function Inside({ n, N, kid }) {
   const [error, setError] = useState(false);
+  const [custom, setCustom] = useState(null);
+  const [reference, showReference] = useState(false);
+  React.useEffect(
+    () => () => {
+      if (custom) URL.revokeObjectURL(custom.url);
+    },
+    [custom],
+  );
   const show = n > 0;
   const source = React.useContext(Classroom);
   async function choose(e) {
     try {
       const url = await loadReference(e.target.files[0]);
       if (!url) return;
-      if (inside.startsWith("blob:")) URL.revokeObjectURL(inside);
-      inside = url;
-      fromPdf = e.target.files[0].type === "application/pdf";
+      setCustom({ url, pdf: e.target.files[0].type === "application/pdf" });
+      showReference(true);
       setError(false);
       N(1);
     } catch {
@@ -42,23 +47,43 @@ export function Inside({ n, N, kid }) {
   }
   return (
     <>
-      <Material
-        className={show && fromPdf ? "teardown pdfPhoto" : "teardown"}
-        src={show ? inside : "./photos/iphone.jpg"}
-        alt={show ? "スマートフォンの内部の例" : "iPhoneの外観"}
-      />
+      {show && reference && !kid && (custom || source.inside) ? (
+        <img
+          className={"teardown " + (!custom || custom.pdf ? "pdfPhoto" : "")}
+          src={custom?.url || source.inside}
+          alt="参考資料の分解写真"
+        />
+      ) : (
+        <div className={"phoneAssembly teardown" + (show ? " opened" : "")}>
+          <Material src="phoneBody" alt="カメラと電池が入った本体" />
+          <Material src="phoneFace" alt="ディスプレイ" />
+        </div>
+      )}
       <p className="lessonLine">
-        {show
-          ? "カメラとバッテリーはどこにあるかな？"
-          : "この中には、どんな部品が入っているだろう？"}
+        {!show
+          ? "画面の下には、何が入っているだろう？"
+          : reference && !kid
+            ? "別の実機の写真でも、電池を探してみよう。"
+            : "左は画面。右の本体にある大きな黒い部品が電池だよ。"}
       </p>
       <div className="wrap">
-        <button className="primary" onClick={() => N(show ? 0 : 1)}>
+        <button
+          className="primary"
+          onClick={() => {
+            showReference(false);
+            N(show ? 0 : 1);
+          }}
+        >
           {show ? "外観に戻る" : "内部を見る"}
         </button>
+        {!kid && show && (custom || source.inside) && (
+          <button onClick={() => showReference(!reference)}>
+            {reference ? "模型に戻る" : "実機の参考写真を見る"}
+          </button>
+        )}
         {!kid && (
           <label className="referenceFile">
-            分解写真を変更
+            参考写真を選ぶ
             <input
               type="file"
               accept=".pdf,.jpg,.jpeg,.png"
@@ -70,9 +95,7 @@ export function Inside({ n, N, kid }) {
       <em>
         {error
           ? "「2023コンピュータの仕組み.pdf」または写真を選んでください。"
-          : show && inside === "inside" && !source.inside
-            ? "内部は説明用の図です。機種によって配置が変わります。"
-            : "外観と内部は異なる機種の例です。"}
+          : "画面を取り外せる学習用の模型です。実物は分解しないでください。"}
       </em>
     </>
   );
@@ -141,9 +164,9 @@ export function MouseLesson({ n, N, pause }) {
         >
           <div
             className="mousePhoto"
-            style={{ left: 13 + x * 0.74 + "%", top: 18 + y * 0.64 + "%" }}
+            style={{ left: 16 + x * 0.68 + "%", top: 18 + y * 0.64 + "%" }}
           >
-            <img src="./photos/mouse.jpg" alt="マウス" draggable="false" />
+            <Material src="mouse" alt="マウス" />
           </div>
         </div>
         <div className="deskScreen">
@@ -170,7 +193,7 @@ export function MouseLesson({ n, N, pause }) {
         ) : placed ? (
           "クリック、タップ、または Enter！"
         ) : (
-          "マウスの写真を動かして、画面の矢印を丸に合わせよう。"
+          "マウスの画像を動かして、画面の矢印を丸に合わせよう。"
         )}
       </div>
       <button className="primary" onClick={() => N((step + 1) % 5)}>

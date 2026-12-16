@@ -1,9 +1,11 @@
+import { Material } from "./Material";
+
 import React, { useState } from "react";
 import { BrainCircuit, Phone, Plus, Equal, ArrowRight } from "lucide-react";
 
 const products = {
   103: [
-    "laptop.jpg",
+    "laptop",
     "ノートパソコン",
     "画面を閉じて持ち運べると、どんなときに便利？",
     "教室から家へ持ち帰って、レポートの続きを書ける。",
@@ -22,25 +24,25 @@ const products = {
     "写真は別機種の HP Chromebook 11 G9 EE（Linux 動作例）",
   ],
   106: [
-    "ipad.jpg",
+    "tablet",
     "タブレット",
     "キーボードがなくても、どうやって操作する？",
     "画面を指でなぞって、絵を描いたり楽器を演奏したりできる。",
-    "iPad 2",
+    "例　iPad",
   ],
   108: [
-    "watch.jpg",
+    "watch",
     "スマートウォッチ",
     "時計にコンピュータを加えると、何ができる？",
     "腕の動きをセンサで読み取り、歩数を数えて表示できる。",
-    "Apple Watch",
+    "例　Apple Watch",
   ],
   109: [
-    "game.jpg",
+    "console",
     "ゲーム機",
     "ボタンを押すと、どうしてキャラクターが動く？",
     "押したボタンに応じて、キャラクターの次の位置を計算する。",
-    "自作の携帯ゲーム機 GameBoyZero",
+    "例　Nintendo Switch",
   ],
   110: [
     "halo.png",
@@ -50,38 +52,46 @@ const products = {
     "Brilliant Labs Halo",
   ],
   111: [
-    "super.jpg",
+    "fugaku",
     "スーパーコンピュータ",
     "大きな部屋に、なぜこれだけの機械を並べるのだろう？",
     "計算を分担し、広い地域の気温や雨の量を一度に予測する。",
-    "ドイツの Hazel Hen ／ 撮影 Julian Herzog",
+    "理化学研究所の「富岳」",
   ],
 };
 
 export function Product({ id, n, N, schoolPhoto }) {
   const [file, name, question, answer, note] = products[id];
   const custom = id === 105 && schoolPhoto;
-  const caption = custom ? "HP Fortis Flip G1m Chromebook" : note;
+  const step = Math.min(n, 2);
+  const label = ["名前を見る", "働きを見る", "写真だけに戻す"][step];
+  const advance = () => N((step + 1) % 3);
   return (
     <>
       <button
         className="productPhoto"
-        aria-label={name + "の写真で説明を切り替える"}
-        onClick={() => N(n ? 0 : 1)}
+        aria-label={"画像を押して" + label}
+        onClick={advance}
       >
-        <img src={custom || "./photos/" + file} alt={caption || name} />
+        <Material
+          src={custom || (file.includes(".") ? "./photos/" + file : file)}
+          alt={step ? name : "名前を考える機器"}
+        />
       </button>
-      {caption && <em className="credit">{caption}</em>}
-      <p className="lessonLine appear" key={!!n}>
-        {n ? answer : question}
-      </p>
-      <button onClick={() => N(n ? 0 : 1)}>
-        {n ? "説明を閉じる" : "働きを見る"}
-      </button>
+      {step > 0 && (
+        <p className="lessonLine appear" key={step}>
+          {step === 2 ? answer : question}
+        </p>
+      )}
+      <div className="wrap">
+        {step > 0 && note && !custom && <em className="credit">{note}</em>}
+        <button className="primary" onClick={advance}>
+          {label}
+        </button>
+      </div>
     </>
   );
 }
-
 const choices = ["細くて軽い", "賢い", "値段が高い"];
 export function SmartQuiz({ n, N, kid }) {
   const [choice, setChoice] = useState(null);
@@ -89,14 +99,14 @@ export function SmartQuiz({ n, N, kid }) {
     return (
       <>
         <div className="phoneAnswer appear">
-          <img src="./photos/iphone.jpg" alt="紫色のiPhone" />
+          <Material src="handset" alt="スマートフォン" />
           <div>
             <b lang="en">Smart ＋ Phone ＝ Smartphone</b>
             <h2>スマートフォン</h2>
             <p>
               電話にコンピュータの働きを加えた機器。
               <br />
-              略して「スマホ」。写真は iPhone。
+              略して「スマホ」。iPhone もその一つ。
             </p>
             <p>
               例えば、地図アプリは現在地から

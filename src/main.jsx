@@ -201,11 +201,31 @@ function App() {
               }}
             />
           ) : (
-            <section data-id={id} data-motion={slide.motion.join(" ")}>
+            <section
+              data-id={id}
+              data-stage={Math.min(n, 2)}
+              style={
+                id === 112
+                  ? {
+                      "--fugaku": `url("${(!kid && originals.fugaku) || new URL("./lesson/fugaku.png", document.baseURI).href}")`,
+                    }
+                  : undefined
+              }
+              data-motion={slide.motion.join(" ")}
+            >
               <small>
                 CHAPTER {pad(c + 1)}　 /　{ch[0]}　 ·　{slide.type}
+                {id === 112 && (kid || !originals.fugaku)
+                  ? "　·　AI生成図"
+                  : ""}
               </small>
-              <h1>{id === 107 && n >= 3 ? "言葉の足し算の答え" : title}</h1>
+              <h1>
+                {id >= 103 && id <= 111 && id !== 107 && !n
+                  ? "この機器の名前は？"
+                  : id === 107 && n >= 3
+                    ? "言葉の足し算の答え"
+                    : title}
+              </h1>
               <Lab
                 {...{
                   id,

@@ -16,7 +16,7 @@ with sync_playwright() as w:
  def click(t):p.get_by_role("button",name=t,exact=True).click()
  for x,y in [(1280,720),(1366,768),(1920,1080),(1024,768)]:
   p.set_viewport_size(dict(width=x,height=y))
-  for c,count in enumerate([14,4,3,11,4,9,5,5,5,28],1):
+  for c,count in enumerate([14,4,3,6,4,9,5,5,5,28],1):
    for s in range(1,count+1):
     go(c,s)
     p.wait_for_function("Array.from(document.querySelectorAll('section img')).every(img=>img.complete && img.naturalWidth>0)")
@@ -32,10 +32,18 @@ with sync_playwright() as w:
  click("学習をはじめる")
  p.wait_for_selector("section")
  p.keyboard.press("ArrowRight")
- p.get_by_text('ノートパソコン').click()
+ for page,name in [(3,"ノートパソコン"),(4,"デスクトップパソコン")]:
+  go(1,page)
+  assert name not in p.locator("main").inner_text()
+  p.locator('.productPhoto').click()
+  assert p.locator('h1').inner_text()==name
+  click("働きを見る")
+  click("写真だけに戻す")
+  assert name not in p.locator("main").inner_text()
  go(2,3)
  click("内部を見る")
- assert p.locator(".teardown img").get_attribute("src").endswith("parts.png")
+ assert p.locator(".phoneAssembly.opened img").count()==2
+ assert all(el.get_attribute("src").endswith("parts.png") for el in p.locator(".phoneAssembly img").all())
  click("外観に戻る")
  if p.locator('input[type=file]').count():
   assert p.get_by_role("button",name="内部を見る").is_visible()
@@ -81,14 +89,8 @@ with sync_playwright() as w:
  area.focus()
  p.keyboard.press("ArrowDown")
  assert p.locator('.readouts strong').last.inner_text()=="Y = 59"
- go(4,10)
- slider=p.locator('input')
- slider.press("Home")
- assert slider.input_value()=="0"
- click("加速度")
- p.get_by_text("基準",exact=False).wait_for()
- slider.press("End")
- assert p.eval_on_selector("main","m=>m.scrollHeight<=m.clientHeight+2")
+ go(4,6)
+ assert "入力になる" in p.locator("h1").inner_text()
  go(5,2)
  p.wait_for_function("document.querySelector('section').innerText.includes('ms') && !document.querySelector('section').innerText.includes('…')")
  def pixel():
@@ -99,7 +101,12 @@ with sync_playwright() as w:
  assert pixel()<initial
  assert "120 − 150 ＝ −30 → 0にする" in p.locator("section").inner_text().replace("-","−")
  go(5,3)
+ assert p.locator(".caseFan").is_visible()
  click("LED")
+ click("全体を見る")
+ assert p.locator(".pcView.closeUp").count()==0
+ click("本体を拡大")
+ assert p.locator(".pcView.closeUp .caseFan").count()==1
  ring=p.locator('.rgbRing')
  old=ring.evaluate("e=>getComputedStyle(e).borderColor")
  p.get_by_label("色相").press("Home")
@@ -159,6 +166,9 @@ with sync_playwright() as w:
  for i,app in enumerate(["電卓","カメラ","写真","音楽"]):
   click(app)
   if i<3:click("次のお題へ")
+ for s in range(8,28,2):
+  go(10,s)
+  assert p.locator(".productQuiz .tabs button").all_inner_texts()==["○ 入っている","× 入っていない"]
  go(10,8)
  click("○ 入っている")
  assert not p.locator(".prediction").count()
@@ -166,7 +176,7 @@ with sync_playwright() as w:
  p.get_by_text("テレビの中のコンピュータが、追加したアプリを動かす。").wait_for()
  go(10,12)
  click("答えと解説を見る →")
- p.get_by_text("この情報だけでは判断できない",exact=True).wait_for()
+ p.get_by_text("入っていない",exact=True).wait_for()
  assert "正解？" not in p.locator(".productQuiz").inner_text()
  assert not errors,errors
  print("Functional checks passed")
@@ -202,8 +212,11 @@ with sync_playwright() as w:
  click("再生")
  choose_correct()
  p.get_by_role("button",name="もう一度挑戦").wait_for(timeout=14000)
- total=int(p.locator('.raceBoard strong').last.inner_text().removesuffix('回').replace(',',''))
+ total=int(p.locator('.raceBoard strong').last.inner_text().removesuffix('問正解').replace(',',''))
  assert total>0 and f"{total/2:,.1f}".removesuffix(".0") in p.get_by_role("status").inner_text()
+ assert total%81==0
+ assert "この端末のCPU" in p.locator(".raceBoard").inner_text()
+ assert "iPhone 18 Pro" in p.locator("section").inner_text()
  go(1,7)
  assert not p.locator("section img").count()
  click("賢い")
@@ -282,6 +295,8 @@ with sync_playwright() as w:
   q.get_by_text('元PDFの使用を終了').wait_for()
   q.keyboard.press('Escape')
   q.wait_for_function("document.querySelector('.localPhoto')?.naturalWidth>0")
+  q.evaluate("location.hash='#/chapter/01/slide/12'")
+  q.wait_for_function("getComputedStyle(document.querySelector('section')).backgroundImage.includes('blob:')")
   q.evaluate("location.hash='#/chapter/09/slide/03'")
   q.get_by_role("button",name="Google Maps",exact=True).click()
   q.get_by_role("button",name="次のお題へ").wait_for()

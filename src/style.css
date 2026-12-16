@@ -949,15 +949,6 @@ section:has(.productPhoto) h1 {
 section .credit {
   font-size: 0.78em;
 }
-section[data-id="108"] .productPhoto {
-  aspect-ratio: 0.76;
-}
-section[data-id="108"] .productPhoto img {
-  position: absolute;
-  left: 0;
-  top: 0;
-  max-width: none;
-}
 section[data-id="110"] .productPhoto {
   background: radial-gradient(#617497, #1b3453);
   width: min(78vw, 92vh);
@@ -1222,18 +1213,6 @@ section .sumQuestion {
 section[data-id="201"] {
   gap: 1.2vh;
 }
-section[data-id="106"] .productPhoto {
-  aspect-ratio: 16/9;
-}
-section[data-id="106"] .productPhoto img {
-  image-orientation: none;
-  width: 100%;
-}
-section[data-id="108"] .productPhoto img {
-  height: 141%;
-  top: -24%;
-  left: -22%;
-}
 section[data-id="110"] .productPhoto img {
   left: -28%;
   width: 129%;
@@ -1329,23 +1308,6 @@ section[data-id="203"] a {
   background:
     radial-gradient(#396497 1px, transparent 1.6px) 0 0/18px 18px,
     #0e2441;
-}
-.mousePhoto {
-  position: absolute;
-  transform: translate(-50%, -50%) rotate(180deg);
-  width: 19%;
-  aspect-ratio: 0.74;
-  overflow: hidden;
-  border-radius: 44% 44% 38% 38%;
-  pointer-events: none;
-  box-shadow: 0 8px 22px #0009;
-}
-.mousePhoto img {
-  width: 444%;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -53%);
 }
 .referenceFile {
   cursor: pointer;

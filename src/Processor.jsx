@@ -48,7 +48,7 @@ export function PixelLab() {
             {120 + v < 0 ? " → 0にする" : 120 + v > 255 ? " → 255にする" : ""}
           </p>
           <h2>
-            写真1枚で <b>2,073,600回</b>の計算
+            色の値を <b>2,073,600個</b> 調整
           </h2>
           横960 × 縦720 × 3色
           <p>
@@ -78,6 +78,7 @@ export function Control({ S, id }) {
     [volume, level] = useState(30),
     [hz, pitch] = useState(440),
     [print, send] = useState(false);
+  const [zoom, setZoom] = useState(true);
   const color = "hsl(" + hue + " 100% 58%)";
   const controls = [
     <>
@@ -98,7 +99,7 @@ export function Control({ S, id }) {
     <>
       <Range name="回転数" max={900} v={speed} set={setSpeed} unit=" rpm" />
       <p>
-        1秒間に <b>{Number((speed / 60).toFixed(1))}回転</b>
+        毎秒約 <b>{Number((speed / 60).toFixed(1))}回転</b>
       </p>
     </>,
     <>
@@ -153,26 +154,25 @@ export function Control({ S, id }) {
       <div className="labPair">
         <div className="hardware" style={{ "--rgb": color }}>
           {tab < 3 ? (
-            <>
+            <div className={"pcView" + (tab && zoom ? " closeUp" : "")}>
               <img
                 src="./photos/desktop.jpg"
                 alt="モニターと冷却ファンが付いたPC"
               />
-              {tab === 0 ? (
+              <>
                 <div
                   className="monitorFace"
                   style={{ filter: "brightness(" + screen + "%)" }}
                 >
                   <span>{text}</span>
                 </div>
-              ) : (
-                <div className="caseZoom">
+                <div className="caseFan">
                   <div className="rgbRing" style={{ opacity: light / 100 }} />
                   <div
                     className="rotor"
                     style={{
                       animation: speed
-                        ? "spin " + 60 / speed + "s infinite linear"
+                        ? "spin " + 600 / speed + "s infinite linear"
                         : "none",
                     }}
                   >
@@ -184,8 +184,8 @@ export function Control({ S, id }) {
                     ))}
                   </div>
                 </div>
-              )}
-            </>
+              </>
+            </div>
           ) : (
             <>
               <Material
@@ -194,6 +194,11 @@ export function Control({ S, id }) {
               />
               {tab === 4 && print && <div className="printSheet">{text}</div>}
             </>
+          )}
+          {(tab === 1 || tab === 2) && (
+            <button className="zoomPC" onClick={() => setZoom(!zoom)}>
+              {zoom ? "全体を見る" : "本体を拡大"}
+            </button>
           )}
         </div>
         <div className="controller">
@@ -206,7 +211,7 @@ export function Control({ S, id }) {
           [
             "文字を入力したり、画面の明るさを変えたりしてみよう。",
             "赤・緑・青の光の強さを変えて色を作る。",
-            "モーターが冷却ファンを回す。",
+            "モーターが冷却ファンを回す。羽根の動きは実際の10分の1の速さで表示。",
             "振動が速いほど、高い音が出る。",
             "画面の文字が紙に残る。",
           ][tab]
@@ -214,9 +219,9 @@ export function Control({ S, id }) {
       </p>
       <em>
         {tab === 1 || tab === 2
-          ? "冷却ファンの一部を拡大した模型です。"
+          ? "本体の冷却ファンを操作しています。"
           : "出力のしくみを体験できます。"}
-        実際の機器では、制御回路などがCPUの指示を受けて働きます。
+        制御回路がCPUの指示を受けて働きます。
       </em>
     </>
   );

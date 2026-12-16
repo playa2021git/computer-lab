@@ -1,7 +1,7 @@
 import { Classroom } from "./Classroom";
 import { Material } from "./Material";
 import React, { useState } from "react";
-import { Range, Tabs, Reveal, Pic } from "./ui";
+import { Tabs, Reveal, Pic } from "./ui";
 import { PixelLab, Control, Vending } from "./Processor";
 import { Computer, Touch, Climate } from "./Experiments";
 import "./everyday.css";
@@ -15,21 +15,21 @@ const storage = [
   ],
   [
     "ssd",
-    "パソコンの中にデータを保存する。",
+    "データを電子部品に保存する。",
     "写真やアプリを、基板の上のチップに記録する。",
     "電源を切ってもデータは残る。",
   ],
   [
     "hdd",
     "どこにデータを書き込む？",
-    "銀色の円盤を回し、アームの先で読み書きする。",
+    "円盤を回し、アームの先のヘッドで磁気を使って読み書きする。",
     "録画したテレビ番組などを保存できる。",
   ],
   [
     "sd",
     "小さなメモリーカードに保存する。",
     "デジタルカメラから取り出して、写真をパソコンに移せる。",
-    "写真はSDカードの仲間。小型のものをmicroSDカードと呼ぶ。",
+    "小型のSDカードをmicroSDカードと呼ぶ。",
   ],
   [
     "./lesson/usb.png",
@@ -44,122 +44,6 @@ const storage = [
     "ディスクを読み取る機器をドライブと呼ぶ。",
   ],
 ];
-const sensors = [
-  ["温度", "mcp9808.jpg", "エアコン", "部屋が暑ければ冷房を強くする。"],
-  ["照度", "bh1750.jpg", "スマホ", "外が明るいと画面を明るくする。"],
-  ["距離", "vl53l0x.jpg", "ロボット掃除機", "壁に近づくと向きを変える。"],
-  ["加速度", "mpu6050.jpg", "スマホ", "重力の向きから傾きを調べ、画面を回す。"],
-  [
-    "マイク",
-    "mic",
-    "録音",
-    "声で空気が振動すると、マイクがその振動を電気信号に変える。",
-  ],
-  [
-    "カメラ",
-    "webcam",
-    "撮影",
-    "レンズを通った光をセンサが受け取り、画像のデータに変える。",
-  ],
-];
-function Sensors({ lab, initial = 0 }) {
-  const [i, set] = useState(initial),
-    [v, change] = useState(30);
-  const [name, file, product, what] = sensors[i];
-  const results = [
-    v > 26 ? "冷房を強める" : "冷房を止める",
-    v < 300 ? "画面を暗くする" : "画面を明るくする",
-    v <= 15 ? "止まって向きを変える" : "前へ進む",
-    v > 45 ? "画面を横向きにする" : "画面を縦向きにする",
-  ];
-  return (
-    <>
-      {lab && (
-        <Tabs
-          labels={sensors.slice(0, 4).map((s) => s[0])}
-          v={i}
-          set={(j) => {
-            set(j);
-            change([30, 500, 50, 0][j] ?? 0);
-          }}
-        />
-      )}
-      <div className="labPair">
-        <Material
-          src={file.endsWith(".jpg") ? "./lesson/" + file : file}
-          alt={name + "の機器"}
-        />
-        <div>
-          <b>{product}</b>
-          {!lab ? (
-            <>
-              <h2>
-                {
-                  [
-                    "部屋の温度を測る",
-                    "周りの明るさを測る",
-                    "壁までの距離を測る",
-                    "スマホの傾きを調べる",
-                    "声を取り込む",
-                    "光を取り込む",
-                  ][i]
-                }
-              </h2>
-              {what}
-            </>
-          ) : (
-            <>
-              <h2>{results[i]}</h2>
-              <div
-                className="sensorExample"
-                style={{
-                  filter:
-                    i === 1 ? "brightness(" + (0.25 + v / 900) + ")" : "none",
-                  width: i === 3 ? "fit-content" : undefined,
-                  transform: i === 3 ? "rotate(" + v + "deg)" : "none",
-                }}
-              >
-                <Pic i={[39, 3, 38, 3][i]} size={4} />
-                {i === 2 ? (
-                  <span
-                    style={{
-                      width: v + "%",
-                      borderRight: "5px solid",
-                      background: "linear-gradient(90deg,var(--a),transparent)",
-                      height: "1em",
-                    }}
-                  />
-                ) : null}
-              </div>
-              <p>
-                {
-                  [
-                    "冷房の設定は26℃",
-                    "300 lx（ルクス）で切り替える",
-                    "壁まで15 cm以下で向きを変える",
-                    "縦が基準。45°を超えると横向き",
-                  ][i]
-                }
-              </p>
-            </>
-          )}
-        </div>
-      </div>
-      {lab && (
-        <>
-          <Range
-            name={["室温", "明るさ", "壁まで", "傾き"][i]}
-            v={v}
-            set={change}
-            max={[50, 1000, 100, 90][i]}
-            unit={["℃", " lx", " cm", "°"][i]}
-          />
-          <em>スライダーを動かして、機器の反応が変わるところを探そう。</em>
-        </>
-      )}
-    </>
-  );
-}
 const os = [
   ["Windows", "windows11.svg", "パソコン"],
   ["iOS", "apple.svg", "iPhone"],
@@ -245,7 +129,7 @@ export function Everyday(p) {
       return (
         <div className="labPair">
           <Material
-            src={input ? "./lesson/keyboard.jpg" : "display"}
+            src={input ? "keyboard" : "display"}
             alt={input ? "キーボード" : "ディスプレイ"}
           />
           <div>
@@ -256,7 +140,7 @@ export function Everyday(p) {
             </h2>
             <p>
               {input
-                ? "キーボードの「A」を押すと、どのキーを押したかが伝わる。"
+                ? "例えば「A」を押すと、そのキーの情報がパソコンに届く。"
                 : "文字を入力すると、ディスプレイにその文字が映る。"}
             </p>
           </div>
@@ -265,23 +149,32 @@ export function Everyday(p) {
     }
     case 407:
     case 408:
-    case 404:
-    case 409:
-    case 410:
-    case 411:
-      return <Sensors initial={[404, 409, 410, 411, 407, 408].indexOf(id)} />;
-    case 405:
-      return <Sensors lab />;
+      return (
+        <div className="labPair">
+          <Material
+            src={id === 407 ? "mic" : "webcam"}
+            alt={id === 407 ? "マイク" : "カメラ"}
+          />
+          <div>
+            <h2>{id === 407 ? "声を録音する" : "映像を撮影する"}</h2>
+            <p>
+              {id === 407
+                ? "マイクは、声による空気の振動を電気信号に変える。"
+                : "カメラはレンズから入った光を電気信号に変え、画像のデータを作る。"}
+            </p>
+          </div>
+        </div>
+      );
     case 406:
       return (
         <>
-          <Pic i={13} size={9} />
+          <Pic i={11} size={9} />
           <Reveal
             {...p}
             label="答えを見る"
             steps={[
-              "人の操作のほかに、センサが測った温度や明るさ、距離も入力になる。",
-              "音や画像もデータとして取り込める。",
+              "キーを押したり、マウスを動かしたりする操作が入力になる。",
+              "マイクで音を、カメラで映像を取り込むことも入力だ。",
             ]}
           />
         </>

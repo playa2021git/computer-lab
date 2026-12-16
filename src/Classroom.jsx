@@ -2,6 +2,7 @@ import React, { useState, createContext } from "react";
 export const Classroom = createContext({});
 // JPEG streams in this specific edition. Validate the whole document before slicing.
 const ranges = {
+  fugaku: [956587, 32951],
   ios: [5456589, 4594],
   windows: [5461355, 42226],
   android: [5548259, 56577],

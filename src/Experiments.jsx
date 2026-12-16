@@ -4,7 +4,7 @@ import { Range, Tabs, useTick } from "./ui";
 const apps = [
   ["ブラウザ", 2, 12, "../photos/super.jpg"],
   ["文書作成", 1, 8],
-  ["ゲーム", 4, 51, "../photos/game.jpg"],
+  ["ゲーム", 4, 51, "console"],
   ["動画編集", 6, 57, "../photos/desktop.jpg"],
 ];
 export function Computer({ pause }) {
@@ -48,7 +48,10 @@ export function Computer({ pause }) {
                   <hr />
                 </div>
               ) : (
-                <img src={"./lesson/" + apps[i][3]} alt="" />
+                <Material
+                  src={i === 2 ? "console" : "./lesson/" + apps[i][3]}
+                  alt=""
+                />
               )}
               {i === 0 && <span>検索　スーパーコンピュータ</span>}
               {i === 3 && <div className="timeline" />}
@@ -199,9 +202,9 @@ export function Touch() {
 }
 function PicPhone() {
   return (
-    <img
-      style={{ height: "17vh" }}
-      src="./photos/iphone.jpg"
+    <Material
+      style={{ height: "17vh", width: "10vh" }}
+      src="handset"
       alt="スマートフォン"
     />
   );

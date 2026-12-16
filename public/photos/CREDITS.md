@@ -31,3 +31,7 @@ GPL および CERN-OHL-S の写真原本は同じディレクトリに収録し�
 - launcher.png は [Fossify Launcher のアプリ一覧](https://github.com/FossifyOrg/Launcher/blob/c058a3b67d5b3a92bbdabad8e72fbcaab9611a02/fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png) です。Fossify contributors、[GPL v3](GPL-3.0.txt)。[配布元とソースコード](https://github.com/FossifyOrg/Launcher/tree/c058a3b67d5b3a92bbdabad8e72fbcaab9611a02)。画像は無改変で、教材ではCSSで上部4行を拡大表示します。
 
 授業用PDFの原画像は配布物に収録しません。教員が端末で提供版を選んだ場合、そのタブで対応する教材図を原資料の写真やロゴに置き換えます。
+
+## 機器の名前当てと生活クイズ
+- computers.png（ノートPC・マウス・携帯ゲーム機）、blank-keys.png（キーボード）、portable.png（タブレット・腕時計・スマートフォン・体重計）は GPT Image による写真風の教材です。特定機種の公式写真ではありません。
+- fugaku.png は GPT Image による富岳のイメージです。理化学研究所の公式写真ではありません。元PDFの8ページの実写は、教員が端末でPDFを選んだ場合だけ表示します。
